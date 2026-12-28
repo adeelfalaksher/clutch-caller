@@ -1,3 +1,33 @@
-# Clutch Caller
+# CLUTCH CALLER
 
-Original, browser-based esports booth arcade. Development in progress. The public repository contains no raw GRID data and no official esports artwork. See SPEC.md for intended acceptance criteria. JetBrains use and submission are not yet verified.
+An original 45-second decision-and-execution arcade for esports conventions. Built for a fast booth queue and a crowd watching a second monitor. This is an independent fan-game project, not an official Cloud9 or Riot product.
+
+## Play
+- Run `npm run dev` (Python 3 installed), open http://localhost:4173.
+- Or run `npm run build` and serve the `dist/` directory over HTTP/HTTPS.
+- Solo: choose with 1/2/3; A/D or arrows to move; Space to activate. Mouse/touch: tap a lane or the controls.
+- Local duel: P1 A/S/D to choose, A/D + Space to execute. P2 arrows to choose, Left/Right + Enter to execute. Duel is designed for split-keyboard play.
+- Bot challenge: compete against a deterministic rule-based opponent; bot/attract runs aren't ranked.
+- Round 1: intercept lit drones by lane. Round 2: hit the green parry window. Round 3: hold in center to charge the relay, dodge orange hazards.
+- Choose the best tactical answer for a 2x execution multiplier. Three authored tactical scenarios are randomly selected per run.
+- Open Spectator in a new tab and drag it onto another monitor. Both tabs must share the same browser origin/profile and storage partition. It does not sync two computers.
+- Staff panel: sound, reduced motion, auto-attract, CSV export and confirmed reset of today's leaderboard. No accounts or external tracking.
+- Score card: download an original PNG, showing measured arcade performance, not professional esports rankings.
+- Offline: after one successful HTTP/HTTPS load and service worker installation, return to the same origin offline. Local static server also works without internet. Browser support/storage policies vary.
+
+## Build and test
+```sh
+npm test
+npm run build
+npm run dev
+```
+Node.js 22+ recommended. No npm runtime dependencies, no keys or network API. Build copies the static assets and executes the core test suite. Zip the contents of dist (index.html at archive root) for itch.io HTML5.
+
+## Data and methodology
+The public game currently uses original, explicitly labeled practice simulations, not real GRID call win probabilities. Do not describe these as observed pro data. GRID is optional for Category 3. `scripts/aggregate_grid.py` is an optional participant-only tool for local metadata aggregation; it reports observed game-level outcomes, not action-level causal effects. Keep the data clone outside this repository; never redistribute raw or reconstructable data. No GRID data or results are bundled.
+
+## JetBrains
+WebStorm supports the ES modules and run configurations in .idea/runConfigurations. .junie/guidelines.md describes safe agent tasks. These configurations are preparation only, not proof that an IDE or agent was used. Actual JetBrains development/testing and a documented human review are required before hackathon submission. See docs/AI_WORKFLOW_STORY.md.
+
+## License
+Original source is MIT. No license to third-party brands, proprietary data, artwork or recordings is granted. All artwork is drawn procedurally by original Canvas code and sound effects are simple synthesized signals.
