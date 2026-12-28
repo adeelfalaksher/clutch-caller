@@ -1,0 +1,26 @@
+name: Junie scoped review
+on:
+  issues:
+    types: [opened]
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+jobs:
+  review:
+    if: github.actor == github.repository_owner && contains(github.event.issue.title, '@junie-agent')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run JetBrains Junie on owner-approved task
+        id: junie
+        uses: JetBrains/junie-github-action@v1
+        with:
+          junie_api_key: ${{ secrets.JUNIE_API_KEY }}
+          prompt: "Read AGENTS.md, reproduce the issue with a failing test, implement a focused safe fix, run npm test and npm run build. Never access or use raw GRID data, secrets, external paid APIs or third-party assets. Propose a PR for human review; do not rewrite unrelated code."

@@ -9,3 +9,6 @@ This project is being developed for Cloud9 x JetBrains Sky's The Limit 2026. The
 5. Explain what the AI suggested, what the human rejected or accepted, and how the outcome was verified. Link the verified evidence here.
 
 No claim of completed JetBrains use is made at this time. Configuration files alone are not evidence of execution.
+
+## Optional GitHub route
+The owner-approved `.github/workflows/junie-review.yml` is prepared, but has not been run. After confirming free/trial credits, create a Junie API key in your JetBrains account and store it directly in the repository Actions secret named JUNIE_API_KEY (never in Git, log output, or chat). The workflow is triggered only by a new owner-authored issue containing @junie-agent in the title. Review the generated proposal before merge. It is not evidence until successfully executed.

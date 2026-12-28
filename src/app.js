@@ -1,6 +1,6 @@
-import {phaseAt,multiplier,points,dayKey,randomAt,laneAt,makeScenarios,reactionMedian,MODES,precisionHit,advanceCharge} from './core.mjs';
-import {drawArena} from './arena.js';
-import {saveScores,leaders,today,clearToday,prefs,setPrefs,broadcast,subscribe} from './store.js';
+import {phaseAt,multiplier,points,dayKey,randomAt,laneAt,makeScenarios,reactionMedian,MODES,precisionHit,advanceCharge} from './core.mjs?v=3';
+import {drawArena} from './arena.js?v=3';
+import {saveScores,leaders,today,clearToday,prefs,setPrefs,broadcast,subscribe} from './store.js?v=3';
 const $=id=>document.getElementById(id);
 const isViewer=new URLSearchParams(location.search).get('screen')==='spectator';
 let settings=prefs(),playing=false,match=null,lastInteraction=performance.now(),lastSent=0,lastFrame=0,board=[],latest=null,finished=null,audioCtx;
@@ -181,4 +181,4 @@ if(isViewer){
  ['pointerup','pointercancel','lostpointercapture'].forEach(k=>$('arena').addEventListener(k,()=>release(0)));
  requestAnimationFrame(loop);
 }
-if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
