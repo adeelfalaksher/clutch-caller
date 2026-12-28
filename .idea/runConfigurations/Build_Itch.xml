@@ -1,0 +1,1 @@
+<component name="ProjectRunConfigurationManager"><configuration default="false" name="Build_Itch" type="js.build_tools.npm" nameIsGenerated="false"><package-json value="$PROJECT_DIR$/package.json"/><command value="run"/><scripts><script value="build:itch"/></scripts><node-interpreter value="project"/><envs/><method v="2"/></configuration></component>

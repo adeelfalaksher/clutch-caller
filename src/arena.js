@@ -14,7 +14,7 @@ export function drawArena(canvas,state={},now=0,reduced=false){
  function glow(x,y,rad,color){const g=c.createRadialGradient(x,y,0,x,y,Math.max(1,rad));g.addColorStop(0,color+'60');g.addColorStop(1,color+'00');c.fillStyle=g;c.fillRect(x-rad,y-rad,rad*2,rad*2)}
  function chevron(x,y,r,col){poly([[x,y-r],[x+r*.72,y+r*.57],[x,y+r*.23],[x-r*.72,y+r*.57]],col,col+'35',2)}
  const main=c;let layer=backdropCache.get(canvas);if(!layer||layer.width!==W||layer.height!==H){layer=document.createElement('canvas');layer.width=W;layer.height=H;c=layer.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
- const bg=c.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#091724');bg.addColorStop(.5,'#081a29');bg.addColorStop(1,'#06111e');c.fillStyle=bg;c.fillRect(0,0,w,h);
+ c.fillStyle='#0A0D12';c.fillRect(0,0,w,h);
  glow(w*.5,h*.46,unit*.85,'#22759f');c.save();c.globalAlpha=.65;
  const spacing=Math.max(25,unit*.085);for(let x=0;x<w+spacing;x+=spacing)line(x,0,x,h,'#23405260');for(let y=0;y<h;y+=spacing)line(0,y,w,y,'#23405260');c.restore();
  // Angled perimeter and disconnected architecture, unique geometric arena.

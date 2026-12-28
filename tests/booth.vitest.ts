@@ -1,0 +1,10 @@
+import { describe,test,expect } from 'vitest';
+import {dailySeed,createMatch,advanceTo,dispatch,buildReplay,verifyReplay,replayDigest,pathEfficiency,gamepadState,padEdges} from '../src/booth-engine.mjs';
+import {makeScenarios,rankEntries} from '../src/core.mjs';
+describe('booth competition',()=>{
+ test('shared event seed keeps every scenario and target timeline identical',()=>{const e=dailySeed('GDC-2027-DAY1','2027-01-12');const a=createMatch({seed:e.seed,seedKey:e.key}),b=createMatch({seed:e.seed,seedKey:e.key});expect(a.scenarios).toEqual(b.scenarios);advanceTo(a,5678);advanceTo(b,5678);expect(a.signal).toEqual(b.signal);});
+ test('practice and interrupted replays reconstruct but never qualify',async()=>{const e=dailySeed('GDC','2027-01-12');const a=createMatch({seed:e.seed,seedKey:e.key});a.interrupted=true;advanceTo(a,45000);const checked=await verifyReplay(await buildReplay(a));expect(checked.ok).toBe(true);expect(checked.rankEligible).toBe(false);const b=createMatch({seed:42});advanceTo(b,45000);expect((await verifyReplay(await buildReplay(b))).rankEligible).toBe(false);});
+ test('valid deterministic rank entry is filtered by seed and verified status',()=>{const e=dailySeed('GDC','2027-01-12');expect(rankEntries([{day:e.day,seedKey:e.key,mode:'solo',score:14,verified:true},{day:e.day,seedKey:e.key,mode:'solo',score:40,verified:false}],e.day,e.key).map(x=>x.score)).toEqual([14]);});
+ test('bad event seed fails even when checksum is recalculated',async()=>{const e=dailySeed('GDC','2027-01-12');const m=createMatch({seed:e.seed,seedKey:e.key});advanceTo(m,45000);const r=await buildReplay(m);r.payload.seed=42;r.digest=await replayDigest(r.payload);expect((await verifyReplay(r)).ok).toBe(false);});
+ test('input controller hold is edge-triggered and disconnect releases',()=>{const filled=Array.from({length:17},()=>({value:0,pressed:false}));filled[7]={pressed:true,value:1};const p=gamepadState({axes:[0,0],buttons:filled});expect(padEdges(gamepadState(null),p).fireDown).toBe(true);expect(padEdges(p,p).fireDown).toBe(false);expect(padEdges(p,gamepadState(null)).fireUp).toBe(true);});
+});

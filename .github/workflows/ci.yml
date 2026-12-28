@@ -18,10 +18,15 @@ jobs:
             echo 'Proprietary dataset file tracked!'
             exit 1
           fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pytest zstandard
+      - run: python -m pytest -q tests/test_grid.py
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      - run: npm run build
+      - run: npm run build:itch
       - uses: actions/upload-artifact@v4
         with:
           name: clutch-caller-itch-web
