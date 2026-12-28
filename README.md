@@ -12,7 +12,7 @@ Independent Cloud9 × JetBrains Sky's The Limit hackathon event-mini-game entry.
 - Bot: a deterministic local opponent (not a claimed ML model). Demo and bot runs are excluded from the ranked daily leaderboard.
 - Spectator: open the top-bar button in another same-origin tab and move to a second monitor. Live score, radar, combo/hype and top ten. Same browser profile/storage partition required; separate computers do not sync.
 - Staff: Shift+F12 or Staff button. Actual completed session/player-run counts, sound, reduced motion, attract, CSV, and confirmed reset. No tracking of passersby and no account.
-- Share card: measured arcade response, precision, call accuracy, objective progress and score. Not a professional ranking.
+- Share card: measured arcade response, precision, call accuracy, objective progress, score and S–D grade (40% calls, 35% precision, 25% relay). Not a professional ranking.
 - Offline: first cached production load required, or serve local dist with no Wi-Fi. Not all embedded browser storage policies support offline caching.
 
 ## Verification
@@ -28,7 +28,7 @@ Node 22.18+ (24 recommended). The game has zero runtime packages; Vite and TypeS
 28/28 authorized Cloud9 candidate VALORANT series; 959 valid post-plant round snapshots joined to finalized outcomes. 23 exact cohorts and six overlapping balance summaries, minimum 20 per aggregate. Data affects which scenario and fictional reward tradeoff wins. The shared historical weight is observational, not an individual decision's win probability. See [methodology](docs/DATA_METHOD.md). Original geometry, names and effects; no proprietary assets or raw data. The reproduction script streams Zstandard and uses only participant-authorized local data outside this repo.
 
 ## JetBrains
-WebStorm 2026.3.2 local setup and repeatable run configurations; actual execution and AI-assisted edits must be verified before eligibility and bonus claims. See [workflow story](docs/AI_WORKFLOW_STORY.md).
+WebStorm 2026.3.2 installed locally and project opened. Real Junie Lite CLI edits were reviewed in an isolated Git worktree and independently verified with 19 passing tests. JetBrains Air execution and authentic submission footage still need verification. See [workflow story](docs/AI_WORKFLOW_STORY.md).
 
 ## License
 Original source is MIT. Third-party brands and data are excluded. All gameplay graphics and audio effects are original and procedural.

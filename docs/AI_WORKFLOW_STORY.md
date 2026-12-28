@@ -1,14 +1,15 @@
-# Workflow story — evidence pending
+# AI workflow story: inspectable changes, verified results
 
-This project is being developed for Cloud9 x JetBrains Sky's The Limit 2026. The following steps must be completed in WebStorm / JetBrains Air / Junie before declaring eligibility or claiming the bonus.
+## Why this workflow
+Keeping track of agent changes is a real difficulty for a solo developer. We used an isolated Git worktree so an AI proposal could not silently replace the release. The arcade report originally exposed several separate measurements but had no consistent grade across the on-screen report and downloaded scorecard.
 
-1. Open this repository in WebStorm, inspect the game state machine, and run the provided Core Tests and Build Game configurations.
-2. Ask Junie in JetBrains Air to reproduce a real edge case (background tab clock, duplicate input, or offline scoreboard). Keep the failing test and review the proposed diff.
-3. Run the corrected tests and play a full solo, duel and spectator scenario.
-4. Commit the reviewed change and record commit SHA, exact tool/version, before and after test output, and actual screenshots (without tokens or proprietary data).
-5. Explain what the AI suggested, what the human rejected or accepted, and how the outcome was verified. Link the verified evidence here.
+## Actual JetBrains session (28 December 2026)
+- WebStorm 2026.3.2 installed on the author's Windows laptop and the project opened in the IDE.
+- Junie CLI 26.12.2 (build 4327.12), signed-in JetBrains account, Junie Lite selected. The agent was invoked on the separate `jetbrains-scorecard` worktree from baseline `135aa85bcbbf6407cd5b56bbe4eba215bf0e45f0`. No paid model or API key in the repository.
+- Task: add a pure bounded deterministic arcade grade, tests, and consistent report/PNG metrics. Explicitly prohibit raw GRID access, outside directories, commits and external services.
+- Observed agent diff: three files, 39 insertions and four deletions, five additional tests. Added a 40% tactical call, 35% precision, 25% relay-completion grade with S/A/B/C/D thresholds and a common reportMetrics function. Missing, invalid and out-of-bounds input is covered. The score is arcade-only, not a professional comparison.
+- The CLI wrapper exited with code 1 after a PowerShell native-stderr diagnostic. The modified files were preserved and reviewed. An independent local command subsequently passed all 19 tests, TypeScript checking, Vite production build and git diff --check (exit 0). The earlier release had 14 tests. No claim of a clean CLI exit or a successful JetBrains Air session.
+- Reviewed exact agent-authored diff before incorporating it. Release validation includes automated Chromium gameplay. The author still needs a genuine short screen capture of WebStorm/Air, the reviewed diff and test run for the bonus submission; do not use fabricated screenshots.
 
-No claim of completed JetBrains use is made at this time. Configuration files alone are not evidence of execution.
-
-## Optional GitHub route
-The owner-approved `.github/workflows/junie-review.yml` is prepared, but has not been run. After confirming free/trial credits, create a Junie API key in your JetBrains account and store it directly in the repository Actions secret named JUNIE_API_KEY (never in Git, log output, or chat). The workflow is triggered only by a new owner-authored issue containing @junie-agent in the title. Review the generated proposal before merge. It is not evidence until successfully executed.
+## Guardrails and reproducibility
+`.junie/guidelines.md`, `AGENTS.md` and the committed WebStorm run configurations describe source boundaries, raw data exclusions and build/test commands. Run `npm test`, `npm run typecheck`, and `npm run build`. No raw match files, prompts containing credentials, or session logs are redistributed. The optional Junie GitHub workflow remains unexecuted.

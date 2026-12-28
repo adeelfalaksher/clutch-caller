@@ -14,6 +14,14 @@ export function rankEntries(entries,day=dayKey()){return entries.filter(e=>e&&e.
 export function randomAt(seed, index){let n=(seed^Math.imul(index+1,0x9e3779b1))>>>0; n^=n>>>16;n=Math.imul(n,0x85ebca6b);n^=n>>>13;n=Math.imul(n,0xc2b2ae35);return ((n^n>>>16)>>>0)/4294967296;}
 export function laneAt(seed,index){return Math.floor(randomAt(seed,index)*3);}
 export function reactionMedian(values){const a=values.filter(n=>Number.isFinite(n)&&n>=0).sort((x,y)=>x-y);return a.length?Math.round((a[Math.floor((a.length-1)/2)]+a[Math.ceil((a.length-1)/2)])/2):null;}
+export function arcadeGrade(input={}){
+ const {correct=0,hits=0,attempts=0,charge=0}=input&&typeof input==='object'?input:{};
+ const bounded=value=>Math.max(0,Math.min(100,Number.isFinite(value)?value:0));
+ const calls=bounded(Number.isFinite(correct)?correct/3*100:0),precision=Number.isFinite(attempts)&&attempts>0&&Number.isFinite(hits)?bounded(hits/attempts*100):0,relay=bounded(charge);
+ // Calls, precision, and relay contribute 40%, 35%, and 25%; grades are S≥90, A≥80, B≥70, C≥60, else D.
+ const score=Math.round((calls*.4)+(precision*.35)+(relay*.25));
+ return {score,grade:score>=90?'S':score>=80?'A':score>=70?'B':score>=60?'C':'D'};
+}
 // Authored decision utilities. The same observed cohort rate is used across simulated calls.
 export const CALLS=[
  {name:'Save reserve',short:'SAFE',win:20,loss:20},

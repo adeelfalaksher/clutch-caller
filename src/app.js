@@ -1,4 +1,4 @@
-import {phaseAt,multiplier,points,dayKey,randomAt,laneAt,makeScenarios,reactionMedian,MODES,precisionHit,advanceCharge} from './core.mjs';
+import {phaseAt,multiplier,points,dayKey,randomAt,laneAt,makeScenarios,reactionMedian,arcadeGrade,MODES,precisionHit,advanceCharge} from './core.mjs';
 import {drawArena} from './arena.js';
 import {signal,canStrike,canParry,comboValue,isBlast,safeCharge,laneFromX} from './combat.ts';
 import {saveScores,leaders,today,clearToday,prefs,setPrefs,broadcast,subscribe} from './store.js';
@@ -74,6 +74,10 @@ function playPhase(){
  $('arenaHud').textContent=s.why;beep('call');
 }
 function pCallText(p,s){return p.mult===2?'2× TACTICAL IQ · '+s.why:'1× BASE · '+s.why;}
+function reportMetrics(p){
+ const grade=arcadeGrade(p),reaction=reactionMedian(p.reactions);
+ return [['ARCADE GRADE',grade.grade+' · '+grade.score+'/100'],['TACTICAL IQ',Math.round(p.correct/3*100)+'%'],['PRECISION',(p.attempts?Math.round(p.hits/p.attempts*100):0)+'%'],['MEDIAN REACTION',reaction===null?'N/A':reaction+' ms'],['MAX COMBO',p.maxCombo+'×'],['DODGES',String(p.dodges)],['RELAY COMPLETION',Math.round(p.charge)+'%']];
+}
 function snapshot(){
  if(!match)return {phase:'idle',players:[],round:0,remaining:0,leaders:board,ts:Date.now()};
  return {phase:match.phase,round:match.round,remaining:match.remaining,slot:match.slot,target:match.target,progress:match.progress,signal:match.signal,scenario:match.scenarios[match.round],feedback:performance.now()<match.feedbackUntil?match.feedback:'',mode:match.mode,demo:match.demo,players:match.players.map(p=>({name:p.name,score:p.score,lane:p.lane,mult:p.mult,correct:p.correct,charge:p.charge,hitSlot:p.hitSlot,attempts:p.attempts,hits:p.hits,held:p.held,combo:p.combo,maxCombo:p.maxCombo,dodges:p.dodges,damage:p.damage,hitAt:p.hitAt,missAt:p.missAt,aim:p.aim})),leaders:board,ts:Date.now()};
@@ -128,7 +132,7 @@ async function finish(){
  $('resultStats').replaceChildren();
  for(const p of m.players){
   const box=document.createElement('div');box.className='report-player';const name=document.createElement('h3');name.textContent=p.name;const big=document.createElement('div');big.className='report-big';big.textContent=p.score.toLocaleString('en-US')+' PTS';const metrics=document.createElement('div');metrics.className='metric-grid';
-  const reaction=reactionMedian(p.reactions);const stats=[['TACTICAL IQ',Math.round(p.correct/3*100)+'%'],['PRECISION',p.attempts?Math.round(p.hits/p.attempts*100)+'%':'N/A'],['MEDIAN RESPONSE',reaction===null?'N/A':reaction+' ms'],['BEST COMBO',p.maxCombo+'×'],['DODGES',String(p.dodges)],['RELAY',Math.round(p.charge)+'%']];
+  const stats=reportMetrics(p);
   for(const [l,v]of stats){const d=document.createElement('div'),a=document.createElement('span'),b=document.createElement('b');a.textContent=l;b.textContent=v;d.append(a,b);metrics.append(d)}
   const note=document.createElement('p');note.textContent=p.hits+' precision actions · '+p.damage+' shockwave hits · Local arcade metrics, not professional benchmarks.';
   box.append(name,big,metrics,note);$('resultStats').append(box);
@@ -139,7 +143,7 @@ function download(blob,name){const a=document.createElement('a');a.href=URL.crea
 function saveCard(){
  if(!finished)return;const c=document.createElement('canvas');c.width=1200;c.height=800;const x=c.getContext('2d');
  const g=x.createLinearGradient(0,0,1200,800);g.addColorStop(0,'#071a2e');g.addColorStop(1,'#143f55');x.fillStyle=g;x.fillRect(0,0,1200,800);x.strokeStyle='#45d7ff';x.lineWidth=4;x.strokeRect(35,35,1130,730);x.fillStyle='#50dcff';x.font='bold 42px system-ui';x.fillText('CLUTCH CALLER',75,120);x.fillStyle='#e8f7ff';x.font='bold 31px system-ui';x.fillText('45-SECOND ARENA REPORT',75,176);
- finished.players.forEach((p,i)=>{let y=280+i*220;x.fillStyle=i?'#ffc47a':'#63defe';x.font='bold 25px system-ui';x.fillText(p.name,75,y);x.font='bold 76px system-ui';x.fillText(p.score.toLocaleString('en-US')+' PTS',75,y+85);x.fillStyle='#f0f7fa';x.font='24px system-ui';x.fillText('Calls '+p.correct+'/3  |  Precision '+(p.attempts?Math.round(p.hits/p.attempts*100)+'%':'N/A')+'  |  Relay '+Math.round(p.charge)+'%',75,y+130)});
+ finished.players.forEach((p,i)=>{const y=230+i*240,metrics=reportMetrics(p),line=items=>items.map(([label,value])=>label+' '+value).join('  |  ');x.fillStyle=i?'#ffc47a':'#63defe';x.font='bold 25px system-ui';x.fillText(p.name,75,y,1050);x.font='bold 64px system-ui';x.fillText(p.score.toLocaleString('en-US')+' PTS',75,y+65,1050);x.fillStyle='#f0f7fa';x.font='20px system-ui';x.fillText(line([...metrics.slice(0,3),metrics[6]]),75,y+107,1050);x.fillText(line(metrics.slice(3,6)),75,y+142,1050)});
  x.font='18px system-ui';x.fillStyle='#aac5d7';x.fillText('Original arcade • Local score • '+dayKey(),75,725);c.toBlob(b=>{if(b)download(b,'clutch-caller-score.png')},'image/png');
 }
 async function openStaff(){if(!$('settings').open)$('settings').showModal();lastInteraction=performance.now();$('sessionStats').textContent='Loading today’s local runs…';const entries=await today();const total=new Set(entries.map(e=>e.matchId||e.id)).size;$('sessionStats').textContent='Today: '+total+' completed sessions · '+entries.length+' player runs';}

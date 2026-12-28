@@ -55,7 +55,7 @@ try{
  if(holding)await player.keyboard.up('Space');
  await player.locator('#result').waitFor({state:'visible',timeout:8000});assert.equal(seen.size,3);assert.ok(ptrHits>=3,'Actual spatial mouse clicks');
  const score=await player.locator('.report-big').first().innerText();assert.ok(Number(score.replace(/[^0-9]/g,''))>1000);
- assert.match(await player.locator('#resultStats').innerText(),/100%/);await shot(player,'06-results','Measured arcade play: calls, precision, response, combo, dodges and objective charge.');
+ assert.match(await player.locator('#resultStats').innerText(),/100%/);assert.match(await player.locator('#resultStats').innerText(),/ARCADE GRADE\s+[SABCD] · \d+\/100/);await shot(player,'06-results','Measured arcade play: calls, precision, response, combo, dodges and objective charge.');
  await spectator.getByText('MATCH COMPLETE',{exact:true}).waitFor({timeout:5000});await shot(spectator,'07-crowd-result','Completed match and shared daily leaderboard.');
  const cardEvent=player.waitForEvent('download');await player.locator('#saveCard').click();const png=await cardEvent;await png.saveAs(out+'/score-card.png');
  await player.reload();await player.locator('#leaderboard .leader-row').first().waitFor();assert.ok(await player.locator('#leaderboard .leader-row').count()>0);await shot(player,'08-persistence','Leaderboard survives page reload.');
