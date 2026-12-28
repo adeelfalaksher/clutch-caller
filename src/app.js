@@ -1,4 +1,4 @@
-import {phaseAt,multiplier,points,dayKey,randomAt,laneAt,makeScenarios,reactionMedian,MODES} from './core.mjs';
+import {phaseAt,multiplier,points,dayKey,randomAt,laneAt,makeScenarios,reactionMedian,MODES,precisionHit,advanceCharge} from './core.mjs';
 import {drawArena} from './arena.js';
 import {saveScores,leaders,today,clearToday,prefs,setPrefs,broadcast,subscribe} from './store.js';
 const $=id=>document.getElementById(id);
@@ -7,7 +7,7 @@ let settings=prefs(),playing=false,match=null,lastInteraction=performance.now(),
 let viewerState=null;
 const fmt=n=>Number(n).toFixed(0).toString().padStart(2,'0');
 const seconds=n=>(Math.max(0,n)/1000).toFixed(2).padStart(5,'0');
-function show(panel){for(const id of ['home','game','result'])$(id).hidden=id!==panel;$('leaderSection').hidden=panel==='game';}
+function show(panel){for(const id of ['home','game','result'])$(id).hidden=id!==panel;$('leaderSection').hidden=panel==='game';window.scrollTo({top:0,behavior:'instant'});}
 function beep(kind='hit'){
  if(!settings.sound)return;
  try{audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();
@@ -31,21 +31,21 @@ function fire(i){
  if(!playing||match.phase!=='play')return;const p=match.players[i];if(!p)return;
  if(match.round===2){p.held=true;return;}
  if(p.attemptSlot===match.slot)return;p.attemptSlot=match.slot;p.attempts++;
- const good=match.round===0?p.lane===match.target:match.progress>=.66&&match.progress<=.90;
+ const good=precisionHit(match.round,p.lane,match.target,match.progress);
  if(good){p.hits++;p.hitSlot=match.slot;p.score+=points(match.round===0?100:140,p.mult);p.reactions.push(Math.round(match.progress*(match.round===0?1250:1600)));beep()}else beep('miss');
  }
 function release(i){if(match?.players[i])match.players[i].held=false}
 function updateChoices(){
  if(!match)return;const p=match.players[0], s=match.scenarios[match.round];
  if(!s)return;
- $('scenarioTitle').textContent=s.title;$('scenarioContext').textContent=s.context;
+ $('scenarioTitle').textContent=s.title;$('scenarioContext').textContent=s.context;const h=s.historical;$('historical').textContent='GRID CONTEXT · '+s.pressure+' · '+h.wins+'/'+h.games+' observed wins ('+h.rate.toFixed(1)+'%). Game-level cohort, not call odds.';
  const box=$('choices');box.replaceChildren();
  s.choices.forEach((v,i)=>{const btn=document.createElement('button');btn.type='button';const key=document.createElement('b');key.textContent=String(i+1);btn.append(key,document.createTextNode(v));if(p.choice===i)btn.classList.add('selected');btn.disabled=p.choice!==null;btn.addEventListener('click',()=>chosen(0,i));box.append(btn)});
  $('callHint').textContent=match.mode==='duel'?'P1 selects with A / S / D · P2 selects with ← / ↓ / →. Locked choices stay private.':p.choice===null?'Press 1, 2 or 3, or tap a call. Best call doubles execution points.':'Call locked. Get ready to execute.';
  if(match.mode==='duel'&&match.players[1].choice!==null)$('callHint').textContent+=' · P2 locked';
 }
 function setRound(round){
- match.round=round;match.phase='call';match.slot=0;match.target=1;match.progress=0;
+ match.round=round;match.phase='call';match.slot=0;match.target=1;match.progress=0;$('arenaHud').textContent='';
  for(const p of match.players){p.choice=null;p.mult=1;p.lane=1;p.hitSlot=-1;p.attemptSlot=-1;p.held=false;p.charge=0;p.awarded=0;p.lastBotAt=0}
  $('roundTitle').textContent='ROUND '+fmt(round+1);$('challenge').textContent=MODES[round];$('callPanel').hidden=false;
  [...$('rounds').children].forEach((s,i)=>{s.className=i===round?'active':i<round?'done':''});
@@ -94,7 +94,7 @@ function tick(now){
  for(let i=0;i<match.players.length;i++){
   const q=match.players[i];if(q.bot)botAct(q,i,local);
   if(match.phase==='play'&&match.round===2&&q.held&&q.lane===1&&match.target!==1){
-   const prev=q.charge;q.charge=Math.min(100,q.charge+dt*.018);
+   const prev=q.charge;q.charge=advanceCharge(q.charge,dt,q.held,q.lane,match.target);
    const earn=Math.floor(q.charge/10)-Math.floor(prev/10);if(earn>0){q.score+=points(85*earn,q.mult);q.awarded+=earn;beep()}
   }
  }
@@ -135,7 +135,7 @@ function keydown(e){
  if(e.shiftKey&&e.key==='F12'){e.preventDefault();$('settings').showModal();return}
  if($('settings').open)return;const k=e.key.toLowerCase();if(e.repeat)return;
  if(playing&&match?.demo){if([' ','enter','1','2','3'].includes(k)){e.preventDefault();interact()}return}
- if(!playing){if(k===' '&&!$('home').hidden&&e.target===document.body){e.preventDefault();start('solo')}return}
+ if(!playing){if(k===' '&&!$('home').hidden&&(e.target===document.body||e.target.tagName==='CANVAS')){e.preventDefault();start('solo')}return}
  if([' ','enter','arrowleft','arrowright','arrowdown','arrowup','a','d','s','w','1','2','3'].includes(k))e.preventDefault();
  if(k==='escape'){endEarly();return}
  if(match.phase==='call'){
@@ -156,7 +156,7 @@ function viewerLoop(now){
  $('viewerClock').textContent=seconds(s.remaining||0);$('viewerOverlay').textContent=s.phase==='idle'?'Open a player tab on this origin.':s.phase==='end'?'NEXT CHALLENGER UP':(MODES[s.round]||'Arena')+' · '+(s.mode||'').toUpperCase();
  requestAnimationFrame(viewerLoop);
 }
-function loop(now){if(playing)tick(now);else if(!$('home').hidden){drawArena($('preview'),{},now,settings.reduced);if(settings.attract&&!$('settings').open&&now-lastInteraction>15000)start('solo',true);}
+function loop(now){if(playing)tick(now);else if(!$('home').hidden){drawArena($('preview'),{},now,settings.reduced);if(settings.attract&&!$('settings').open&&now-lastInteraction>15000)start('solo',true);}else if(!$('result').hidden&&settings.attract&&!$('settings').open&&now-lastInteraction>15000){start('solo',true);}
  requestAnimationFrame(loop);
 }
 if(isViewer){

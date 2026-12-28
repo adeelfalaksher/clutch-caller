@@ -16,7 +16,7 @@ Audience: convention fans, event staff and solo judges. Goal: one competitive tu
 - Spectator reflects live stage, scores and rankings without controlling player. Same origin + browser profile storage partition required.
 - Staff can export daily CSV and reset with confirmation, mute sound, reduce motion. No personal information required.
 - Result card shows measured accuracy/reaction/time, no unsupported pro-percentile labels.
-- Public demo uses clearly labeled authored simulation until licensed observations are verified. Observational correlations never presented as action-level causal estimates.
+- Public demo uses clearly labeled authored simulation alongside verified broad historical outcome cohorts. Observational correlations never presented as action-level causal estimates.
 - Web build, source and instructions, MIT license, no copyrighted artwork or audio. Original procedural SFX only.
 - Real JetBrains use, actual test execution, external browser verification and public YouTube video must precede submission.
 

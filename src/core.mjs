@@ -1,3 +1,4 @@
+import {contextFor} from './grid-context.mjs';
 // Deterministic, browser-independent game rules.
 export const ROUND_MS=15000, CALL_MS=5000, MATCH_MS=45000;
 export function phaseAt(ms){
@@ -30,5 +31,7 @@ const BANK=[
  {title:'Overtime link',context:'The remaining charge is small. The far side is empty.',choices:['Hunt drones','Break connection','Finish safely'],best:2,why:'Complete the objective rather than chasing extra points.'}
  ]
 ];
-export function makeScenarios(seed){return BANK.map((list,i)=>({...list[Math.floor(randomAt(seed,i+7)*list.length)],source:'Training simulation'}));}
+export function makeScenarios(seed){return BANK.map((list,i)=>{const historical=contextFor(seed,i);const pressure=historical.rate<50?'Under pressure':historical.rate<60?'Even contest':'Momentum advantage';const index=(Math.floor(randomAt(seed,i+7)*list.length)+(historical.rate<50?1:0))%list.length;return {...list[index],source:'Training simulation',historical,pressure};});}
+export function precisionHit(round,lane,target,progress){return round===0?lane===target:round===1&&progress>=.66&&progress<=.90;}
+export function advanceCharge(current,dt,held,lane,hazard){if(!held||lane!==1||hazard===1)return current;return Math.min(100,Math.max(0,current)+Math.min(100,Math.max(0,dt))*.018);}
 export const MODES=['Drone intercept','Pulse parry','Relay lock'];

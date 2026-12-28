@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {phaseAt, multiplier, points, rankEntries, dayKey, laneAt, makeScenarios, reactionMedian} from '../src/core.mjs';
+import {phaseAt, multiplier, points, rankEntries, dayKey, laneAt, makeScenarios, reactionMedian, precisionHit, advanceCharge} from '../src/core.mjs';
 
 test('three rounds each split 5s call and 10s execution',()=>{
  assert.deepEqual(phaseAt(0),{round:0,phase:'call',remaining:5000});
@@ -32,3 +32,6 @@ test('reaction median omits empty data',()=>{
  assert.equal(reactionMedian([300,100,200]),200);
  assert.equal(reactionMedian([100,300]),200);
 });
+test('precision windows are bounded and include the correct endpoints',()=>{assert.equal(precisionHit(0,1,1,.1),true); assert.equal(precisionHit(0,0,1,.1),false); assert.equal(precisionHit(1,0,1,.65),false); assert.equal(precisionHit(1,0,1,.66),true); assert.equal(precisionHit(1,0,1,.9),true); assert.equal(precisionHit(1,0,1,.91),false);});
+test('relay charges only in safe center lane and caps at 100',()=>{assert.equal(advanceCharge(20,100,true,1,0),21.8); assert.equal(advanceCharge(20,100,true,1,1),20); assert.equal(advanceCharge(20,100,false,1,0),20); assert.equal(advanceCharge(20,100,true,0,2),20); assert.equal(advanceCharge(99,1000,true,1,2),100);});
+test('historical context is descriptive and never used as call win probability',()=>{for(const s of makeScenarios(99)){assert.ok(s.historical.games>=20);assert.ok(s.historical.wins<=s.historical.games);assert.equal(s.source,'Training simulation');assert.ok(s.historical.rate>=0&&s.historical.rate<=100);}});
