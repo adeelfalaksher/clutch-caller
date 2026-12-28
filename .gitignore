@@ -15,3 +15,4 @@ meta/
 local-data/
 *.local.json
 __pycache__/
+qa-media/

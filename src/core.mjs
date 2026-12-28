@@ -1,4 +1,4 @@
-import {contextFor} from './grid-context.mjs?v=3';
+import {contextFor} from './grid-context.mjs?v=4';
 // Deterministic, browser-independent game rules.
 export const ROUND_MS=15000, CALL_MS=5000, MATCH_MS=45000;
 export function phaseAt(ms){

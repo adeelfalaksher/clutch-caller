@@ -1,6 +1,6 @@
-import {phaseAt,multiplier,points,dayKey,randomAt,laneAt,makeScenarios,reactionMedian,MODES,precisionHit,advanceCharge} from './core.mjs?v=3';
-import {drawArena} from './arena.js?v=3';
-import {saveScores,leaders,today,clearToday,prefs,setPrefs,broadcast,subscribe} from './store.js?v=3';
+import {phaseAt,multiplier,points,dayKey,randomAt,laneAt,makeScenarios,reactionMedian,MODES,precisionHit,advanceCharge} from './core.mjs?v=4';
+import {drawArena} from './arena.js?v=4';
+import {saveScores,leaders,today,clearToday,prefs,setPrefs,broadcast,subscribe} from './store.js?v=4';
 const $=id=>document.getElementById(id);
 const isViewer=new URLSearchParams(location.search).get('screen')==='spectator';
 let settings=prefs(),playing=false,match=null,lastInteraction=performance.now(),lastSent=0,lastFrame=0,board=[],latest=null,finished=null,audioCtx;
@@ -41,7 +41,7 @@ function updateChoices(){
  $('scenarioTitle').textContent=s.title;$('scenarioContext').textContent=s.context;const h=s.historical;$('historical').textContent='GRID CONTEXT · '+s.pressure+' · '+h.wins+'/'+h.games+' observed wins ('+h.rate.toFixed(1)+'%). Game-level cohort, not call odds.';
  const box=$('choices');box.replaceChildren();
  s.choices.forEach((v,i)=>{const btn=document.createElement('button');btn.type='button';const key=document.createElement('b');key.textContent=String(i+1);btn.append(key,document.createTextNode(v));if(p.choice===i)btn.classList.add('selected');btn.disabled=p.choice!==null;btn.addEventListener('click',()=>chosen(0,i));box.append(btn)});
- $('callHint').textContent=match.mode==='duel'?'P1 selects with A / S / D · P2 selects with ← / ↓ / →. Locked choices stay private.':p.choice===null?'Press 1, 2 or 3, or tap a call. Best call doubles execution points.':'Call locked. Get ready to execute.';
+ $('callHint').textContent=match.mode==='duel'?'P1 selects with A / S / D · P2 selects with ← / ↓ / →. Both choices lock after selection.':p.choice===null?'Press 1, 2 or 3, or tap a call. Best call doubles execution points.':'Call locked. Get ready to execute.';
  if(match.mode==='duel'&&match.players[1].choice!==null)$('callHint').textContent+=' · P2 locked';
 }
 function setRound(round){
@@ -98,7 +98,7 @@ function tick(now){
    const earn=Math.floor(q.charge/10)-Math.floor(prev/10);if(earn>0){q.score+=points(85*earn,q.mult);q.awarded+=earn;beep()}
   }
  }
- const state=snapshot();drawArena($('arena'),state,now,settings.reduced);
+ const state=snapshot();drawArena($('arena'),state,now,settings.reduced);if(p.phase==='play'){const lane=['LEFT','MID','RIGHT'][match.target];const hint=match.round===0?'DRONE SIGNAL: '+lane:match.round===1?(match.progress>=.66&&match.progress<=.90?'PARRY NOW':'WAIT FOR GREEN'):'HAZARD LANE: '+lane; $('arenaHud').textContent=hint;}
  $('clock').textContent=seconds(p.remaining);$('phaseLabel').textContent=p.phase==='call'?'DECIDE':'EXECUTE';
  if(now-lastSent>110){renderScores($('scorePanels'),state.players);broadcast(state);lastSent=now;}
 }

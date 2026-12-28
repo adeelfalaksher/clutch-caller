@@ -1,4 +1,4 @@
-import {dayKey,rankEntries} from './core.mjs?v=3';
+import {dayKey,rankEntries} from './core.mjs?v=4';
 const KEY='clutch-caller-ranks-v1',PREF='clutch-caller-settings-v1',SNAP='clutch-caller-live-v1';
 let channel;try{channel=new BroadcastChannel('clutch-caller-arena-v1')}catch{}
 let dbPromise;
