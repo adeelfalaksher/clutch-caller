@@ -9,3 +9,6 @@
 
 - Automated Chromium QA passed on the supported Ubuntu 24.04 runner: [run 52304621670](https://github.com/adeelfalaksher/clutch-caller/actions/runs/52304621670). Script completed a 45-second solo run (4,980 points, 100% authored call accuracy), each execution mode, spectator state, historical context display, PNG export, score persistence, both duel calls, CSV export, responsive 390×844 mobile layout, offline reload, and no page errors. [Actual capture artifact](https://github.com/adeelfalaksher/clutch-caller/actions/runs/52304621670/artifacts/18052254242) contains 17 screenshots with captions, two 720p recordings, score card, and CSV. This is automated QA footage, not final narrated submission media. Physical booth hardware, a measured 60 FPS benchmark, and JetBrains tool execution are still unverified.
 - [Passing build and itch-ready package](https://github.com/adeelfalaksher/clutch-caller/actions/runs/52304621696/artifacts/18053348864), 19,790 bytes as zipped Actions artifact.
+
+## Competition edition
+Previous results above cover the pre-upgrade build. New evidence must be generated for the TypeScript/Vite, 959-round decision model, spatial aim and hold/release upgrade before claiming current-build QA.

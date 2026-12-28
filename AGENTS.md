@@ -1,3 +1,4 @@
 # Clutch Caller
 Use Node 22+, WebStorm and tests. Run npm test and npm run build after changes. Keep inputs accessible and game timing independent of monitor refresh. Do not commit or publish GRID raw files or reconstructable extracts. Do not claim pro win-rate or causal inference without reproducible evidence. No official esports logos, artwork, names in game assets, or copyrighted music. Never fabricate JetBrains usage, screenshots, metrics, or deployment verification. Keep browser console clean.
 Before changing gameplay, add specific failing tests, implement the smallest change, and verify both desktop and mobile plus spectator. No secrets or paid service dependencies.
+Use Node 24 or 22.18+; run npm ci, npm test, npm run typecheck, npm run build. New combat core lives in src/combat.ts. Only the published aggregate JSON belongs in src; licensed feeds stay outside this project.

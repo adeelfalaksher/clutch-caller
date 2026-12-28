@@ -1,4 +1,4 @@
-import {contextFor} from './grid-context.mjs?v=4';
+import priors from './clutch-priors.json' with {type:'json'};
 // Deterministic, browser-independent game rules.
 export const ROUND_MS=15000, CALL_MS=5000, MATCH_MS=45000;
 export function phaseAt(ms){
@@ -10,28 +10,33 @@ export function phaseAt(ms){
 export function multiplier(choice,best){return Number.isInteger(choice)&&choice>=0&&choice<3&&choice===best?2:1;}
 export function points(base,mult=1){return Math.round(Math.max(0,Number.isFinite(base)?base:0)*(mult===2?2:1));}
 export function dayKey(date=new Date()){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');}
-export function rankEntries(entries,day=dayKey()){return entries.filter(e=>e&&e.day===day&&!e.demo&&Number.isFinite(e.score)).sort((a,b)=>b.score-a.score||a.at-b.at).slice(0,10);}
+export function rankEntries(entries,day=dayKey()){return entries.filter(e=>e&&e.day===day&&!e.demo&&e.ranked!==false&&Number.isFinite(e.score)).sort((a,b)=>b.score-a.score||a.at-b.at).slice(0,10);}
 export function randomAt(seed, index){let n=(seed^Math.imul(index+1,0x9e3779b1))>>>0; n^=n>>>16;n=Math.imul(n,0x85ebca6b);n^=n>>>13;n=Math.imul(n,0xc2b2ae35);return ((n^n>>>16)>>>0)/4294967296;}
 export function laneAt(seed,index){return Math.floor(randomAt(seed,index)*3);}
 export function reactionMedian(values){const a=values.filter(n=>Number.isFinite(n)&&n>=0).sort((x,y)=>x-y);return a.length?Math.round((a[Math.floor((a.length-1)/2)]+a[Math.ceil((a.length-1)/2)])/2):null;}
-const BANK=[
- [
- {title:'Broken formation',context:'Two allies. Three drones. A safe side lane is open.',choices:['Rush center','Flank together','Wait in cover'],best:1,why:'A coordinated flank reduces isolated engagements.'},
- {title:'Last energy cell',context:'One shield remains. A full-strength enemy patrol guards the center.',choices:['Preserve charge','Chase patrol','Split up'],best:0,why:'Conserve limited resources when the objective is out of reach.'},
- {title:'Signal advantage',context:'Your squad has a clear approach and an isolated sentinel.',choices:['Retreat','Scatter','Push together'],best:2,why:'A coordinated push uses the temporary advantage.'}
- ],
- [
- {title:'Shifting veil',context:'A moving barrier obscures the center. The side aperture is predictable.',choices:['Fire blind','Hold aperture','Rush blindly'],best:1,why:'Waiting at the predictable opening makes the timing easier.'},
- {title:'Open corridor',context:'The sentinel flashes briefly before moving behind cover.',choices:['Time the pulse','Spam pulses','Abandon lane'],best:0,why:'A timed pulse trades speed for accuracy.'},
- {title:'False opening',context:'A bright decoy appears early. The real signal follows.',choices:['React instantly','Move randomly','Wait for confirmation'],best:2,why:'A confirmed signal avoids wasting your pulse on a decoy.'}
- ],
- [
- {title:'Final relay',context:'The center relay is almost powered. Warning pulses sweep adjacent lanes.',choices:['Leave relay','Secure relay','Chase score'],best:1,why:'Finish the objective and respect the warning pulses.'},
- {title:'Unstable core',context:'The relay needs steady energy but lane hazards move predictably.',choices:['Charge then evade','Ignore warnings','Sprint away'],best:0,why:'Alternate steady charging and safe movement.'},
- {title:'Overtime link',context:'The remaining charge is small. The far side is empty.',choices:['Hunt drones','Break connection','Finish safely'],best:2,why:'Complete the objective rather than chasing extra points.'}
- ]
+// Authored decision utilities. The same observed cohort rate is used across simulated calls.
+export const CALLS=[
+ {name:'Save reserve',short:'SAFE',win:20,loss:20},
+ {name:'Crossfire pinch',short:'BALANCED',win:90,loss:-12},
+ {name:'Flash-swing entry',short:'HIGH RISK',win:150,loss:-80}
 ];
-export function makeScenarios(seed){return BANK.map((list,i)=>{const historical=contextFor(seed,i);const pressure=historical.rate<50?'Under pressure':historical.rate<60?'Even contest':'Momentum advantage';const index=(Math.floor(randomAt(seed,i+7)*list.length)+(historical.rate<50?1:0))%list.length;return {...list[index],source:'Training simulation',historical,pressure};});}
+export function callValues(rate){const p=Math.max(0,Math.min(1,rate/100));return CALLS.map(x=>Math.round((p*x.win+(1-p)*x.loss)*10)/10);}
+export function bestCall(rate){const v=callValues(rate);return v.indexOf(Math.max(...v));}
+export function makeScenarios(seed){
+ const exact=priors.cohorts.filter(x=>x.kind==='exact'&&x.rounds>=priors.minimumCohort);
+ const bands=[0,1,2].map(b=>exact.filter(x=>bestCall(x.rate)===b));
+ const offset=Math.floor(randomAt(seed,101)*3),reverse=randomAt(seed,102)>.5;
+ return [0,1,2].map(i=>{
+   const b=(offset+(reverse?2*i:i))%3,list=bands[b].length?bands[b]:exact;
+   const h=list[Math.floor(randomAt(seed,90+i)*list.length)];
+   const best=bestCall(h.rate),values=callValues(h.rate);
+   const title=h.allies+'v'+h.enemies+(h.side==='defender'?' RETAKE':' POST-PLANT HOLD');
+   return {title,context:h.side==='defender'?'Objective armed. Choose the best risk/reward call.':'Protect the armed relay. Choose the best risk/reward call.',historical:h,best,values,
+   choices:CALLS.map(x=>x.name+' · '+(x.win===x.loss?'+'+x.win+' safe':'+'+x.win+' / '+x.loss)),
+   why:CALLS[best].name+' · '+values[best].toFixed(1)+' expected arcade value',
+   pressure:h.rate<32?'Under pressure':h.rate<55?'Contested':'Momentum advantage',source:'Round-conditioned arcade model'};
+ });
+}
 export function precisionHit(round,lane,target,progress){return round===0?lane===target:round===1&&progress>=.66&&progress<=.90;}
 export function advanceCharge(current,dt,held,lane,hazard){if(!held||lane!==1||hazard===1)return current;return Math.min(100,Math.max(0,current)+Math.min(100,Math.max(0,dt))*.018);}
-export const MODES=['Drone intercept','Pulse parry','Relay lock'];
+export const MODES=['Entry flick & dodge','Sightline parry','Objective relay'];

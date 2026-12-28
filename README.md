@@ -1,36 +1,34 @@
 # CLUTCH CALLER
-
-An original 45-second decision-and-execution arcade for esports conventions. Built for a fast booth queue and a crowd watching a second monitor. This is an independent fan-game project, not an official Cloud9 or Riot product.
+Independent Cloud9 × JetBrains Sky's The Limit hackathon event-mini-game entry. Original 45-second tactical decision and execution arcade for a booth crowd, built with TypeScript combat logic, Vite, Canvas and browser-local persistence.
 
 ## Play
-- Run `npm run dev` (Python 3 installed), open http://localhost:4173.
-- Or run `npm run build` and serve the `dist/` directory over HTTP/HTTPS.
-- Solo: choose with 1/2/3; A/D or arrows to move; Space to activate. Mouse/touch: tap a lane or the controls.
-- Local duel: P1 A/S/D to choose, A/D + Space to execute. P2 arrows to choose, Left/Right + Enter to execute. Duel is designed for split-keyboard play.
-- Bot challenge: compete against a deterministic rule-based opponent; bot/attract runs aren't ranked.
-- Round 1: intercept lit drones by lane. Round 2: hit the green parry window. Round 3: hold in center to charge the relay, dodge orange hazards.
-- Choose the best tactical answer for a 2x execution multiplier. Three authored tactical scenarios are randomly selected per run.
-- Open Spectator in a new tab and drag it onto another monitor. Both tabs must share the same browser origin/profile and storage partition. It does not sync two computers.
-- Staff panel: sound, reduced motion, auto-attract, CSV export and confirmed reset of today's leaderboard. No accounts or external tracking.
-- Score card: download an original PNG, showing measured arcade performance, not professional esports rankings.
-- Offline: after one successful HTTP/HTTPS load and service worker installation, return to the same origin offline. Local static server also works without internet. Browser support/storage policies vary.
+- Install: `npm ci`. Develop: `npm run dev`, then open http://localhost:4173.
+- Production: `npm run build`, serve dist over HTTP/HTTPS (or `npm run preview`). Zip the contents of dist with index.html at archive root for itch.io.
+- Tactical call: choose 1/2/3 or click/tap during five seconds. Compare the observed post-plant round rate with the displayed fictional win/loss reward tradeoffs. Highest expected arcade utility gives a 2× execution multiplier.
+- Round 1: click/tap five spatial holographic drones. Move with pointer or A/D and dodge orange shockwaves. Keyboard alternative: select the drone's lane and press Space.
+- Round 2: align to the sentinel's lane, hold fire, release during its 0.40-second peek. Smoke and charge feedback indicate the action window.
+- Round 3: hold the objective relay in the center, move away from incoming projectile blasts and return.
+- Local duel: P1 A/S/D for call, A/D + Space to execute. P2 ←/↓/→ for call, ←/→ + Enter to execute. Same arena and timing split in two.
+- Bot: a deterministic local opponent (not a claimed ML model). Demo and bot runs are excluded from the ranked daily leaderboard.
+- Spectator: open the top-bar button in another same-origin tab and move to a second monitor. Live score, radar, combo/hype and top ten. Same browser profile/storage partition required; separate computers do not sync.
+- Staff: Shift+F12 or Staff button. Actual completed session/player-run counts, sound, reduced motion, attract, CSV, and confirmed reset. No tracking of passersby and no account.
+- Share card: measured arcade response, precision, call accuracy, objective progress and score. Not a professional ranking.
+- Offline: first cached production load required, or serve local dist with no Wi-Fi. Not all embedded browser storage policies support offline caching.
 
-## Build and test
+## Verification
 ```sh
+npm ci
 npm test
+npm run typecheck
 npm run build
-npm run dev
 ```
-Node.js 22+ recommended. No npm runtime dependencies, no keys or network API. Build copies the static assets and executes the core test suite. Zip the contents of dist (index.html at archive root) for itch.io HTML5.
+Node 22.18+ (24 recommended). The game has zero runtime packages; Vite and TypeScript are build dependencies. Production cache is versioned by built asset digest. Browser workflow runs real input with Chromium, offline reload, exports, and capture.
 
-## Data and methodology
-The public game uses original, clearly labeled tactical practice simulations alongside four broad, non-reconstructable historical outcome cohorts computed from official GRID metadata. The game selects a descriptive historical pressure context for each practice round. These are observed game-level frequencies, not probabilities of winning after a particular tactical call. No model is trained, no causal inference is performed. See docs/DATA_METHOD.md. GRID is optional for Category 3. The participant-only Python tool reproduces the four cohorts using the authorized local data clone outside this repository. Never redistribute raw or reconstructable data.
+## Real round data, honest arcade model
+28/28 authorized Cloud9 candidate VALORANT series; 959 valid post-plant round snapshots joined to finalized outcomes. 23 exact cohorts and six overlapping balance summaries, minimum 20 per aggregate. Data affects which scenario and fictional reward tradeoff wins. The shared historical weight is observational, not an individual decision's win probability. See [methodology](docs/DATA_METHOD.md). Original geometry, names and effects; no proprietary assets or raw data. The reproduction script streams Zstandard and uses only participant-authorized local data outside this repo.
 
 ## JetBrains
-WebStorm supports the ES modules and run configurations in .idea/runConfigurations. .junie/guidelines.md describes safe agent tasks. These configurations are preparation only, not proof that an IDE or agent was used. Actual JetBrains development/testing and a documented human review are required before hackathon submission. See docs/AI_WORKFLOW_STORY.md.
+WebStorm 2026.3.2 local setup and repeatable run configurations; actual execution and AI-assisted edits must be verified before eligibility and bonus claims. See [workflow story](docs/AI_WORKFLOW_STORY.md).
 
 ## License
-Original source is MIT. No license to third-party brands, proprietary data, artwork or recordings is granted. All artwork is drawn procedurally by original Canvas code and sound effects are simple synthesized signals.
-
-## Verified browser evidence
-[Full browser QA run](https://github.com/adeelfalaksher/clutch-caller/actions/runs/52304621670) · [Screenshots, captions, player/spectator gameplay recordings, exports](https://github.com/adeelfalaksher/clutch-caller/actions/runs/52304621670/artifacts/18052254242) · [itch-ready build artifact](https://github.com/adeelfalaksher/clutch-caller/actions/runs/52304621696/artifacts/18053348864). Download the build artifact and use the HTML5 archive it contains (or build and zip dist yourself). GitHub Actions artifact retention is limited. See docs/QA.md for the verification limits.
+Original source is MIT. Third-party brands and data are excluded. All gameplay graphics and audio effects are original and procedural.

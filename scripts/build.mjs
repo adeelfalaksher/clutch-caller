@@ -1,6 +1,14 @@
-import {mkdir,cp,rm,stat} from 'node:fs/promises';
+import {readFile,writeFile,readdir} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-execFileSync(process.execPath,['--test','tests/core.test.mjs'],{stdio:'inherit'});
-await rm('dist',{recursive:true,force:true});await mkdir('dist',{recursive:true});
-for(const file of ['index.html','style.css','src','sw.js'])await cp(file,'dist/'+file,{recursive:true});
-console.log('Static build ready in dist/. Zip its contents for itch.io.');
+import {build} from 'vite';
+execFileSync(process.execPath,['--test','tests/core.test.mjs','tests/combat.test.mjs'],{stdio:'inherit'});
+await build();
+async function list(dir){const entries=await readdir(dir,{withFileTypes:true});let out=[];for(const e of entries){const p=dir+'/'+e.name;if(e.isDirectory())out.push(...await list(p));else out.push(p.replace(/^dist\//,''));}return out.sort();}
+const paths=await list('dist');
+const hash=createHash('sha256');
+for(const p of paths)hash.update(await readFile('dist/'+p));
+const version=hash.digest('hex').slice(0,14);
+const sw=(await readFile('sw.js','utf8')).replace('__CACHE_VERSION__',version).replace('/*__PRECACHE__*/[]',JSON.stringify(['./',...paths.map(p=>'./'+p)]));
+await writeFile('dist/sw.js',sw);
+console.log('Vite production build and service-worker cache '+version+' ready. Zip dist contents for itch.io.');
