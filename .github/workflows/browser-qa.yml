@@ -1,9 +1,12 @@
 name: Browser QA and media
 on:
   push:
-    branches: [main, competition-edition, jetbrains-scorecard]
+    branches: [main, competition-edition, jetbrains-scorecard, booth-production-v2]
     paths:
       - 'src/**'
+      - 'fonts/**'
+      - 'public/**'
+      - 'tests/**'
       - 'package.json'
       - 'package-lock.json'
       - 'vite.config.mjs'

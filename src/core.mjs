@@ -10,7 +10,7 @@ export function phaseAt(ms){
 export function multiplier(choice,best){return Number.isInteger(choice)&&choice>=0&&choice<3&&choice===best?2:1;}
 export function points(base,mult=1){return Math.round(Math.max(0,Number.isFinite(base)?base:0)*(mult===2?2:1));}
 export function dayKey(date=new Date()){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');}
-export function rankEntries(entries,day=dayKey()){return entries.filter(e=>e&&e.day===day&&!e.demo&&e.ranked!==false&&Number.isFinite(e.score)).sort((a,b)=>b.score-a.score||a.at-b.at).slice(0,10);}
+export function rankEntries(entries,day=dayKey(),seedKey){return entries.filter(e=>e&&e.day===day&&!e.demo&&e.ranked!==false&&Number.isFinite(e.score)&&(seedKey===undefined||(e.seedKey===seedKey&&e.verified===true&&e.mode==='solo'))).sort((a,b)=>b.score-a.score||a.at-b.at).slice(0,10);}
 export function randomAt(seed, index){let n=(seed^Math.imul(index+1,0x9e3779b1))>>>0; n^=n>>>16;n=Math.imul(n,0x85ebca6b);n^=n>>>13;n=Math.imul(n,0xc2b2ae35);return ((n^n>>>16)>>>0)/4294967296;}
 export function laneAt(seed,index){return Math.floor(randomAt(seed,index)*3);}
 export function reactionMedian(values){const a=values.filter(n=>Number.isFinite(n)&&n>=0).sort((x,y)=>x-y);return a.length?Math.round((a[Math.floor((a.length-1)/2)]+a[Math.ceil((a.length-1)/2)])/2):null;}

@@ -1,5 +1,5 @@
 # CLUTCH CALLER
-Independent Cloud9 × JetBrains Sky's The Limit hackathon event-mini-game entry. Original 45-second tactical decision and execution arcade for a booth crowd, built with TypeScript combat logic, Vite, Canvas and browser-local persistence.
+Independent Cloud9 × JetBrains Sky's The Limit hackathon event-mini-game entry. Production v2: original 45-second tactical decision and execution arcade for a booth crowd, built with TypeScript combat logic, Vite, Canvas and browser-local persistence.
 
 ## Play
 - Install: `npm ci`. Develop: `npm run dev`, then open http://localhost:4173.
@@ -11,8 +11,10 @@ Independent Cloud9 × JetBrains Sky's The Limit hackathon event-mini-game entry.
 - Local duel: P1 A/S/D for call, A/D + Space to execute. P2 ←/↓/→ for call, ←/→ + Enter to execute. Same arena and timing split in two.
 - Bot: a deterministic local opponent (not a claimed ML model). Demo and bot runs are excluded from the ranked daily leaderboard.
 - Spectator: open the top-bar button in another same-origin tab and move to a second monitor. Live score, radar, combo/hype and top ten. Same browser profile/storage partition required; separate computers do not sync.
-- Staff: Shift+F12 or Staff button. Actual completed session/player-run counts, sound, reduced motion, attract, CSV, and confirmed reset. No tracking of passersby and no account.
-- Share card: measured arcade response, precision, call accuracy, objective progress, score and S–D grade (40% calls, 35% precision, 25% relay). Not a professional ranking.
+- Staff: Shift+F12 or Staff button. Set a daily event seed and lock ranked solo. Identical round and hazard schedule for the same date/event/ruleset; practice, bot and duel are unranked. Actual starts/completions/exits/unfinished session counts and hourly CSV, sound and moderate loudness, reduced motion, attract, verified winner replay and confirmed leaderboard reset. No tracking of passersby and no account.
+- Report: measured response latency (10ms simulation), precision, call accuracy, pointer-path straightness on successful spatial hits, relay progress, score and S–D grade. Open Match Telemetry for each observed cohort, selected and optimal authored decision values and point gap. Not a professional ranking or causal WPA.
+- Gamepad: standard controller Start, X/Y/B to choose, D-pad or left stick to move, A/RT to activate. Two controller slots for local duel; actual hardware support depends on browser/driver. Keyboard/touch remain available.
+- Replay integrity: the live game and reconstructed score share a fixed 10ms simulation. SHA-256 covers the canonical input log and summary; recompute each score, reject modified results, invalid events and wrong seeds. A supervised kiosk is the trust boundary: a local attacker can author another valid input log, so this is not cryptographic identity or cheat-proof authentication. Use the same physical input method for prize rounds.
 - Offline: first cached production load required, or serve local dist with no Wi-Fi. Not all embedded browser storage policies support offline caching.
 
 ## Verification
@@ -22,7 +24,7 @@ npm test
 npm run typecheck
 npm run build
 ```
-Node 22.18+ (24 recommended). The game has zero runtime packages; Vite and TypeScript are build dependencies. Production cache is versioned by built asset digest. Browser workflow runs real input with Chromium, offline reload, exports, and capture.
+Node 22.18+ (24 recommended). Python 3.12+ with pytest and zstandard for GRID fixtures (Python 3.14 native compression also supported). Vitest and native Node test coverage are dev-only. Self-hosted Barlow Condensed and JetBrains Mono under SIL OFL; licenses are included in public/font-licenses. The game has zero runtime packages; Vite and TypeScript are build dependencies. Production cache is versioned by built asset digest. Browser workflow runs real input with Chromium, offline reload, exports, and capture.
 
 ## Real round data, honest arcade model
 28/28 authorized Cloud9 candidate VALORANT series; 959 valid post-plant round snapshots joined to finalized outcomes. 23 exact cohorts and six overlapping balance summaries, minimum 20 per aggregate. Data affects which scenario and fictional reward tradeoff wins. The shared historical weight is observational, not an individual decision's win probability. See [methodology](docs/DATA_METHOD.md). Original geometry, names and effects; no proprietary assets or raw data. The reproduction script streams Zstandard and uses only participant-authorized local data outside this repo.

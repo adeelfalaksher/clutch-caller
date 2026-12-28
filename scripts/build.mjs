@@ -2,7 +2,7 @@ import {readFile,writeFile,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {build} from 'vite';
-execFileSync(process.execPath,['--test','tests/core.test.mjs','tests/combat.test.mjs'],{stdio:'inherit'});
+execFileSync(process.execPath,['--test','tests/core.test.mjs','tests/combat.test.mjs','tests/booth-engine.test.mjs','tests/booth-analytics.test.mjs'],{stdio:'inherit'});
 await build();
 async function list(dir){const entries=await readdir(dir,{withFileTypes:true});let out=[];for(const e of entries){const p=dir+'/'+e.name;if(e.isDirectory())out.push(...await list(p));else out.push(p.replace(/^dist\//,''));}return out.sort();}
 const paths=await list('dist');

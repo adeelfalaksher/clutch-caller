@@ -7,14 +7,18 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "test": "node --test tests/*.test.mjs",
+    "test": "node --test tests/*.test.mjs && vitest run",
     "typecheck": "tsc --noEmit",
     "build": "node scripts/build.mjs",
     "dev": "vite --host 127.0.0.1 --port 4173",
-    "preview": "vite preview --host 127.0.0.1 --port 4173"
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "test:vitest": "vitest run",
+    "build:itch": "node scripts/build.mjs",
+    "test:grid": "python -m pytest -q tests/test_grid.py"
   },
   "devDependencies": {
+    "typescript": "7.1.2",
     "vite": "8.4.6",
-    "typescript": "7.1.2"
+    "vitest": "^5.1.2"
   }
 }
