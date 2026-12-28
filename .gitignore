@@ -22,3 +22,8 @@ stl-data/
 grid-data/
 *.zst.partial
 .pytest_cache/
+
+# Local IDE project metadata; retain shared run configurations.
+.idea/*.iml
+.idea/modules.xml
+.idea/vcs.xml
