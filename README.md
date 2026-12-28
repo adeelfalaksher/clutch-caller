@@ -31,3 +31,6 @@ WebStorm supports the ES modules and run configurations in .idea/runConfiguratio
 
 ## License
 Original source is MIT. No license to third-party brands, proprietary data, artwork or recordings is granted. All artwork is drawn procedurally by original Canvas code and sound effects are simple synthesized signals.
+
+## Verified browser evidence
+[Full browser QA run](https://github.com/adeelfalaksher/clutch-caller/actions/runs/52304621670) · [Screenshots, captions, player/spectator gameplay recordings, exports](https://github.com/adeelfalaksher/clutch-caller/actions/runs/52304621670/artifacts/18052254242) · [itch-ready build artifact](https://github.com/adeelfalaksher/clutch-caller/actions/runs/52304621696/artifacts/18053348864). Download the build artifact and use the HTML5 archive it contains (or build and zip dist yourself). GitHub Actions artifact retention is limited. See docs/QA.md for the verification limits.
