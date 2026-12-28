@@ -142,7 +142,7 @@ function saveCard(){
  finished.players.forEach((p,i)=>{let y=280+i*220;x.fillStyle=i?'#ffc47a':'#63defe';x.font='bold 25px system-ui';x.fillText(p.name,75,y);x.font='bold 76px system-ui';x.fillText(p.score.toLocaleString('en-US')+' PTS',75,y+85);x.fillStyle='#f0f7fa';x.font='24px system-ui';x.fillText('Calls '+p.correct+'/3  |  Precision '+(p.attempts?Math.round(p.hits/p.attempts*100)+'%':'N/A')+'  |  Relay '+Math.round(p.charge)+'%',75,y+130)});
  x.font='18px system-ui';x.fillStyle='#aac5d7';x.fillText('Original arcade • Local score • '+dayKey(),75,725);c.toBlob(b=>{if(b)download(b,'clutch-caller-score.png')},'image/png');
 }
-async function openStaff(){const entries=await today();const total=new Set(entries.map(e=>e.matchId||e.id)).size;$('sessionStats').textContent='Today: '+total+' completed sessions · '+entries.length+' player runs';$('settings').showModal();lastInteraction=performance.now();}
+async function openStaff(){if(!$('settings').open)$('settings').showModal();lastInteraction=performance.now();$('sessionStats').textContent='Loading today’s local runs…';const entries=await today();const total=new Set(entries.map(e=>e.matchId||e.id)).size;$('sessionStats').textContent='Today: '+total+' completed sessions · '+entries.length+' player runs';}
 function updateSettings(){
  $('sound').textContent=settings.sound?'Sound on':'Sound off';$('toggleSound').checked=settings.sound;$('reduceMotion').checked=settings.reduced;$('attract').checked=settings.attract;setPrefs(settings);
 }
