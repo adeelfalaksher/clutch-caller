@@ -1,7 +1,9 @@
-# Acceptance checks
-- [x] Initial core tests run successfully in Vercel and GitHub Actions.
-- [ ] Solo, duel, bot and 45-second end screen tested.
-- [x] Spectator sync and daily leaderboard observed across two browser tabs.
-- [ ] Offline cache, staff export/reset and persistence after reload verified.
-- [ ] Mobile and desktop layouts checked.
-- [ ] Public demo, source, itch.io release, video, JetBrains use and Devpost submission verified.
+# Status
+- [x] Official research and competition registration
+- [x] 959 actual post-plant round aggregates from 28 series
+- [x] Competition edition source implementation
+- [ ] Verify competition edition build, browser QA, live and laptop performance
+- [ ] WebStorm installation completion and actual JetBrains usage
+- [ ] Sign-in and authentic Junie workflow evidence
+- [ ] Itch.io and final narrated 1080p submission video
+- [ ] Final Devpost category and bonus fields

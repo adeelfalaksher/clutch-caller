@@ -11,13 +11,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
       - name: Guard against raw dataset files
         run: |
           if git ls-files | grep -Ei '\.(zst|jsonl|parquet|sqlite|duckdb|csv)$|stl-hackathon-2026-grid-starter/|^meta/'; then
             echo 'Proprietary dataset file tracked!'
             exit 1
           fi
+      - run: npm ci
+      - run: npm run typecheck
       - run: npm test
       - run: npm run build
       - uses: actions/upload-artifact@v4

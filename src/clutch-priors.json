@@ -1,0 +1,264 @@
+{
+  "method": "post-plant snapshot joined to finalized round",
+  "candidateSeries": 28,
+  "seriesRead": 28,
+  "eligibleRounds": 959,
+  "minimumCohort": 20,
+  "cohorts": [
+    {
+      "side": "attacker",
+      "kind": "balance",
+      "rounds": 242,
+      "wins": 223,
+      "rate": 92.1,
+      "balance": "ahead"
+    },
+    {
+      "side": "attacker",
+      "kind": "balance",
+      "rounds": 98,
+      "wins": 26,
+      "rate": 26.5,
+      "balance": "behind"
+    },
+    {
+      "side": "attacker",
+      "kind": "balance",
+      "rounds": 146,
+      "wins": 86,
+      "rate": 58.9,
+      "balance": "even"
+    },
+    {
+      "side": "attacker",
+      "kind": "exact",
+      "rounds": 24,
+      "wins": 20,
+      "rate": 83.3,
+      "allies": 2,
+      "enemies": 1
+    },
+    {
+      "side": "attacker",
+      "kind": "exact",
+      "rounds": 26,
+      "wins": 11,
+      "rate": 42.3,
+      "allies": 2,
+      "enemies": 2
+    },
+    {
+      "side": "attacker",
+      "kind": "exact",
+      "rounds": 22,
+      "wins": 21,
+      "rate": 95.5,
+      "allies": 3,
+      "enemies": 1
+    },
+    {
+      "side": "attacker",
+      "kind": "exact",
+      "rounds": 24,
+      "wins": 21,
+      "rate": 87.5,
+      "allies": 3,
+      "enemies": 2
+    },
+    {
+      "side": "attacker",
+      "kind": "exact",
+      "rounds": 26,
+      "wins": 17,
+      "rate": 65.4,
+      "allies": 3,
+      "enemies": 3
+    },
+    {
+      "side": "attacker",
+      "kind": "exact",
+      "rounds": 32,
+      "wins": 31,
+      "rate": 96.9,
+      "allies": 4,
+      "enemies": 2
+    },
+    {
+      "side": "attacker",
+      "kind": "exact",
+      "rounds": 26,
+      "wins": 23,
+      "rate": 88.5,
+      "allies": 4,
+      "enemies": 3
+    },
+    {
+      "side": "attacker",
+      "kind": "exact",
+      "rounds": 31,
+      "wins": 20,
+      "rate": 64.5,
+      "allies": 4,
+      "enemies": 4
+    },
+    {
+      "side": "attacker",
+      "kind": "exact",
+      "rounds": 25,
+      "wins": 9,
+      "rate": 36,
+      "allies": 4,
+      "enemies": 5
+    },
+    {
+      "side": "attacker",
+      "kind": "exact",
+      "rounds": 25,
+      "wins": 24,
+      "rate": 96,
+      "allies": 5,
+      "enemies": 3
+    },
+    {
+      "side": "attacker",
+      "kind": "exact",
+      "rounds": 48,
+      "wins": 42,
+      "rate": 87.5,
+      "allies": 5,
+      "enemies": 4
+    },
+    {
+      "side": "attacker",
+      "kind": "exact",
+      "rounds": 56,
+      "wins": 33,
+      "rate": 58.9,
+      "allies": 5,
+      "enemies": 5
+    },
+    {
+      "side": "defender",
+      "kind": "balance",
+      "rounds": 115,
+      "wins": 90,
+      "rate": 78.3,
+      "balance": "ahead"
+    },
+    {
+      "side": "defender",
+      "kind": "balance",
+      "rounds": 220,
+      "wins": 19,
+      "rate": 8.6,
+      "balance": "behind"
+    },
+    {
+      "side": "defender",
+      "kind": "balance",
+      "rounds": 138,
+      "wins": 62,
+      "rate": 44.9,
+      "balance": "even"
+    },
+    {
+      "side": "defender",
+      "kind": "exact",
+      "rounds": 21,
+      "wins": 1,
+      "rate": 4.8,
+      "allies": 1,
+      "enemies": 3
+    },
+    {
+      "side": "defender",
+      "kind": "exact",
+      "rounds": 37,
+      "wins": 1,
+      "rate": 2.7,
+      "allies": 2,
+      "enemies": 4
+    },
+    {
+      "side": "defender",
+      "kind": "exact",
+      "rounds": 20,
+      "wins": 0,
+      "rate": 0,
+      "allies": 2,
+      "enemies": 5
+    },
+    {
+      "side": "defender",
+      "kind": "exact",
+      "rounds": 28,
+      "wins": 18,
+      "rate": 64.3,
+      "allies": 3,
+      "enemies": 3
+    },
+    {
+      "side": "defender",
+      "kind": "exact",
+      "rounds": 29,
+      "wins": 4,
+      "rate": 13.8,
+      "allies": 3,
+      "enemies": 4
+    },
+    {
+      "side": "defender",
+      "kind": "exact",
+      "rounds": 21,
+      "wins": 2,
+      "rate": 9.5,
+      "allies": 3,
+      "enemies": 5
+    },
+    {
+      "side": "defender",
+      "kind": "exact",
+      "rounds": 21,
+      "wins": 17,
+      "rate": 81,
+      "allies": 4,
+      "enemies": 3
+    },
+    {
+      "side": "defender",
+      "kind": "exact",
+      "rounds": 27,
+      "wins": 9,
+      "rate": 33.3,
+      "allies": 4,
+      "enemies": 4
+    },
+    {
+      "side": "defender",
+      "kind": "exact",
+      "rounds": 35,
+      "wins": 9,
+      "rate": 25.7,
+      "allies": 4,
+      "enemies": 5
+    },
+    {
+      "side": "defender",
+      "kind": "exact",
+      "rounds": 35,
+      "wins": 24,
+      "rate": 68.6,
+      "allies": 5,
+      "enemies": 4
+    },
+    {
+      "side": "defender",
+      "kind": "exact",
+      "rounds": 59,
+      "wins": 20,
+      "rate": 33.9,
+      "allies": 5,
+      "enemies": 5
+    }
+  ]
+}

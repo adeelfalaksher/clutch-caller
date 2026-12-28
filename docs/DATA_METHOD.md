@@ -1,18 +1,21 @@
-# GRID context methodology
+# GRID round-level scenario methodology
+Source: [official hackathon GRID starter](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter). All 28 Cloud9 candidate VALORANT series in the official manifest were downloaded into a separate licensed local directory and streamed using Python 3.14 Zstandard. `meta/games.csv` was used only to select valid, finished games and match exact Cloud9 team IDs. The extraction joins a full-state objective plant to a finalized round by game/round identity, reads each team's round-side and count of five players with alive flags at plant, drops duplicate/undo snapshots, and requires exactly one winning team at round end. No timeline or coordinates go into the public game.
 
-Source: official [GRID starter](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter), metadata games.csv blob SHA b4161bb5b31ef47bce33b02bb1603a06e0ae7f2b.
+959 eligible post-plant rounds (486 attacker, 473 defender), 29 aggregate cohorts with at least 20 rounds: 23 exact side × alive-player counts and six summarized balance cohorts. Summary cohorts overlap exact ones and must not be summed with them. Only wins, sample counts, side, alive counts/balance, and rates are published. The **23 exact cohorts** drive actual game scenarios.
 
-Read 3,823 records, kept 3,680 valid completed games (finished=True and session_valid=True), filtered to the official Cloud9 team identities, and aggregated observed wins by game title and starting side. Minimum publication cohort: 20 games. No match rows, dates, identifiers, player information, event coordinates or source feeds were published. Cohort definitions are deliberately broad. The four result counts are non-reconstructable aggregate results.
+| Situation at objective plant | N | Won | Observed round win share |
+|---|---:|---:|---:|
+| defender, 2v5 | 20 | 0 | 0.0% |
+| defender, 3v4 | 29 | 4 | 13.8% |
+| attacker, 2v2 | 26 | 11 | 42.3% |
+| defender, 3v3 | 28 | 18 | 64.3% |
+| attacker, 4v3 | 26 | 23 | 88.5% |
+| attacker, 4v2 | 32 | 31 | 96.9% |
 
-| Game cohort | Initial side | Valid Cloud9 games | Wins | Observed share |
-|---|---|---:|---:|---:|
-| lol | red | 73 | 40 | 54.8% |
-| lol | blue | 69 | 50 | 72.5% |
-| val | defender | 33 | 16 | 48.5% |
-| val | attacker | 33 | 17 | 51.5% |
-
-## Interpretation
-The game uses a historical cohort as a pressure-context annotation and influences the selection of an independently authored training scenario. The tactical choices and scoring are designed arcade mechanics. The rate is NOT a causal or calibrated conditional win probability for an individual decision, clutch situation, player or matchup. Game outcomes are observational and affected by opponents, rosters, maps, patch and selection. No match footage or copied game assets is included. The aggregate is not intended for prediction or betting.
+## Arcade decision model, not causal estimates
+The observed historical rate p is a round-context descriptor, not a calibrated future probability or probability of winning after a specific call. The arcade decision exercise uses p as a **shared illustrative weight** and defines three fictional utility payoffs: Save reserve (+20 on either result), Crossfire pinch (+90/-12), Flash-swing entry (+150/-80). Expected arcade value = p × win payoff + (1 − p) × loss payoff. The highest value earns a 2× game multiplier. The payoffs are explicitly authored, not measured impact or professional coaching recommendations. Each match samples one of each preferred risk policy, shuffled. Small cohort sizes and selection limit interpretation; zero observed wins does not mean impossible. Original simulated maps and tactical glyphs never reproduce any real match.
 
 ## Reproduction
-Registered participants with authorized access may clone the data repository outside the project, then run `python scripts/aggregate_grid.py --data-dir ../stl-hackathon-2026-grid-starter`. The script applies the same filters and minimum cohort. No raw data is written or committed. Respect the [data license](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter/blob/main/LICENSE.md), including event-only use and no redistribution of reconstructable content.
+Registered participants may clone licensed data alongside the project outside Git, then run:
+`python scripts/extract_clutch_priors.py --data-dir ../stl-hackathon-2026-grid-starter --out src/clutch-priors.json`.
+Optional `--download` downloads only official manifest, games index and the 28 matching feeds into that separate directory. Requires Python 3.14 or zstandard. No data from the raw logs is written to the project except this non-reconstructable aggregate JSON. Respect the event-only license and no redistribution of raw or reconstructable data. 

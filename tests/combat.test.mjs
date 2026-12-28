@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {signal,hitTest,canStrike,canParry,comboValue,isBlast,safeCharge,laneFromX} from '../src/combat.ts';
+test('five distinct drone windows and deterministic positions',()=>{const forTime=(t)=>signal(252,0,t);assert.equal(forTime(0).slot,0);assert.equal(forTime(9999).slot,4);assert.deepEqual(forTime(2370),forTime(2370));for(let i=0;i<5;i++){const s=forTime(i*2000+400);assert.ok(s.active);assert.ok(s.target.x>.1&&s.target.x<.9);assert.ok(s.target.y>.1&&s.target.y<.4)}});
+test('point precision is not a lane-only click shortcut',()=>{const s=signal(1,0,500);assert.ok(hitTest(s.target,s.target));assert.ok(canStrike(s,s.lane,s.target));assert.equal(canStrike(s,s.lane,{x:.98,y:.98}),false);assert.equal(canStrike(s,(s.lane+1)%3),false);});
+test('400ms peek requires charge and the correct lane',()=>{const s=signal(1,1,1300);assert.equal(s.open,true);assert.ok(canParry(s,160,s.lane));assert.equal(canParry(s,100,s.lane),false);assert.equal(canParry(s,200,(s.lane+1)%3),false);assert.equal(signal(1,1,1700).open,false)});
+test('combo bounded; lane geometry',()=>{assert.equal(comboValue(100,1),100);assert.equal(comboValue(100,99),160);assert.equal(laneFromX(.2),0);assert.equal(laneFromX(.5),1);assert.equal(laneFromX(.8),2)});
+test('relay charge blocked by center blast but safe during telegraph',()=>{const s={...signal(12,2,1000),hazard:1,phase:.8};assert.ok(isBlast(s));assert.equal(safeCharge(50,100,true,1,s),50);assert.ok(safeCharge(50,100,true,1,{...s,phase:.5})>50);assert.equal(safeCharge(99,100,true,1,{...s,hazard:0}),100)});
