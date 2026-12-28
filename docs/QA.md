@@ -12,3 +12,5 @@
 
 ## Competition edition
 Previous results above cover the pre-upgrade build. New evidence must be generated for the TypeScript/Vite, 959-round decision model, spatial aim and hold/release upgrade before claiming current-build QA.
+
+- Competition edition branch first run: 14/14 core tests, TypeScript and production build pass. Browser QA identified the asynchronous staff dialog count readiness; fixed in commit 8416d77. [Passing browser run](https://github.com/adeelfalaksher/clutch-caller/actions/runs/52308839692) scored 6,878 points and captured 17 real screenshots and two 1080p streams; offline reload, exports, persistence, two-player inputs and mobile layout passed. Recording environment sampled 50ms median rAF (about 20 FPS under concurrent capture), not a 60 FPS claim. Static background cache added afterward; separate unrecorded frame benchmark required.

@@ -1,17 +1,19 @@
 // Original procedural tactical broadcast graphics. No borrowed game assets.
 const TAU=Math.PI*2, SKY='#42d8ff', GOLD='#ffd48e', MINT='#8affd1', WARN='#ff9c66';
+const backdropCache=new WeakMap();
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const range=(a,b,t)=>a+(b-a)*t;
 export function drawArena(canvas,state={},now=0,reduced=false){
  const r=canvas.getBoundingClientRect(),w=Math.max(1,r.width),h=Math.max(1,r.height),dpr=Math.min(devicePixelRatio||1,1.75);
  const W=Math.round(w*dpr),H=Math.round(h*dpr);if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
- const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);const time=reduced?0:now/1000,unit=Math.min(w,h);
+ let c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);const time=reduced?0:now/1000,unit=Math.min(w,h);
  function line(x,y,X,Y,stroke='#2c6688',lw=1){c.strokeStyle=stroke;c.lineWidth=lw;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
  function circle(x,y,rad,stroke,fill=null,lw=1){if(rad<=0)return;c.beginPath();c.arc(x,y,rad,0,TAU);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke()}}
  function poly(p,stroke,fill,lw=1){c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke()}}
  function txt(s,x,y,color='#c5e3ef',size=12,align='left',weight='700'){c.fillStyle=color;c.font=weight+' '+size+'px system-ui,sans-serif';c.textAlign=align;c.fillText(s,x,y)}
  function glow(x,y,rad,color){const g=c.createRadialGradient(x,y,0,x,y,Math.max(1,rad));g.addColorStop(0,color+'60');g.addColorStop(1,color+'00');c.fillStyle=g;c.fillRect(x-rad,y-rad,rad*2,rad*2)}
  function chevron(x,y,r,col){poly([[x,y-r],[x+r*.72,y+r*.57],[x,y+r*.23],[x-r*.72,y+r*.57]],col,col+'35',2)}
+ const main=c;let layer=backdropCache.get(canvas);if(!layer||layer.width!==W||layer.height!==H){layer=document.createElement('canvas');layer.width=W;layer.height=H;c=layer.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
  const bg=c.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#091724');bg.addColorStop(.5,'#081a29');bg.addColorStop(1,'#06111e');c.fillStyle=bg;c.fillRect(0,0,w,h);
  glow(w*.5,h*.46,unit*.85,'#22759f');c.save();c.globalAlpha=.65;
  const spacing=Math.max(25,unit*.085);for(let x=0;x<w+spacing;x+=spacing)line(x,0,x,h,'#23405260');for(let y=0;y<h;y+=spacing)line(0,y,w,y,'#23405260');c.restore();
@@ -19,6 +21,8 @@ export function drawArena(canvas,state={},now=0,reduced=false){
  const border=[ [.035*w,.08*h],[.19*w,.035*h],[.84*w,.035*h],[.965*w,.15*h],[.965*w,.89*h],[.81*w,.96*h],[.12*w,.96*h],[.035*w,.80*h] ];
  poly(border,'#4dbde95c','#09233722',2);
  for(let i=0;i<4;i++){const X=w*(i%2?.91:.09),Y=h*(i>=2?.88:.12);const sx=i%2?-1:1,sy=i>=2?-1:1;line(X,Y,X+sx*unit*.06,Y,SKY,2);line(X,Y,X,Y+sy*unit*.06,SKY,2);}
+ backdropCache.set(canvas,layer);c=main;}
+ c.drawImage(layer,0,0,w,h);
  const preview=!state.players?.length||state.phase==='idle'||state.phase==='call';
  if(preview){
   const hist=state.scenario?.historical;const cy=state.phase==='call'?h*.26:h*.43,cx=w*.50,r0=unit*(state.phase==='call'?.18:.31);
