@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.env*
+.idea/workspace.xml
+.idea/shelf/
+.air/
+stl-hackathon-2026-grid-starter/
+*.zst
+*.jsonl
+*.parquet
+*.sqlite
+*.duckdb
+meta/
+*.csv
+local-data/
+*.local.json
+__pycache__/
