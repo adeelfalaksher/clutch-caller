@@ -17,5 +17,5 @@ The observed historical rate p is a round-context descriptor, not a calibrated f
 
 ## Reproduction
 Registered participants may clone licensed data alongside the project outside Git, then run:
-`python scripts/extract_clutch_priors.py --data-dir ../stl-hackathon-2026-grid-starter --out src/clutch-priors.json`.
+`python scripts/extract_clutch_priors.py --data-dir ../stl-hackathon-2026-grid-starter --out src/data/scenarios_aggregate.json`.
 Optional `--download` downloads only official manifest, games index and the 28 matching feeds into that separate directory. Requires Python 3.14 or zstandard. No data from the raw logs is written to the project except this non-reconstructable aggregate JSON. Respect the event-only license and no redistribution of raw or reconstructable data. 

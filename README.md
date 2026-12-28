@@ -12,9 +12,9 @@ Independent Cloud9 × JetBrains Sky's The Limit hackathon event-mini-game entry.
 - Bot: a deterministic local opponent (not a claimed ML model). Demo and bot runs are excluded from the ranked daily leaderboard.
 - Spectator: open the top-bar button in another same-origin tab and move to a second monitor. Live score, radar, combo/hype and top ten. Same browser profile/storage partition required; separate computers do not sync.
 - Staff: Shift+F12 or Staff button. Set a daily event seed and lock ranked solo. Identical round and hazard schedule for the same date/event/ruleset; practice, bot and duel are unranked. Actual starts/completions/exits/unfinished session counts and hourly CSV, sound and moderate loudness, reduced motion, attract, verified winner replay and confirmed leaderboard reset. No tracking of passersby and no account.
-- Report: measured response latency (10ms simulation), precision, call accuracy, pointer-path straightness on successful spatial hits, relay progress, score and S–D grade. Open Match Telemetry for each observed cohort, selected and optimal authored decision values and point gap. Not a professional ranking or causal WPA.
+- Report: measured response latency (60Hz simulation), precision, call accuracy, pointer-path straightness on successful spatial hits, relay progress, score and S–D grade. Open Match Telemetry for each observed cohort, selected and optimal authored decision values and point gap. Not a professional ranking or causal WPA.
 - Gamepad: standard controller Start, X/Y/B to choose, D-pad or left stick to move, A/RT to activate. Two controller slots for local duel; actual hardware support depends on browser/driver. Keyboard/touch remain available.
-- Replay integrity: the live game and reconstructed score share a fixed 10ms simulation. SHA-256 covers the canonical input log and summary; recompute each score, reject modified results, invalid events and wrong seeds. A supervised kiosk is the trust boundary: a local attacker can author another valid input log, so this is not cryptographic identity or cheat-proof authentication. Use the same physical input method for prize rounds.
+- Replay integrity: the live game and reconstructed score share a fixed 60Hz simulation. SHA-256 covers the canonical input log and summary; recompute each score, reject modified results, invalid events and wrong seeds. A supervised kiosk is the trust boundary: a local attacker can author another valid input log, so this is not cryptographic identity or cheat-proof authentication. Use the same physical input method for prize rounds.
 - Offline: first cached production load required, or serve local dist with no Wi-Fi. Not all embedded browser storage policies support offline caching.
 
 ## Verification
@@ -34,3 +34,6 @@ WebStorm 2026.3.2 installed locally and project opened. Real Junie Lite CLI edit
 
 ## License
 Original source is MIT. Third-party brands and data are excluded. All gameplay graphics and audio effects are original and procedural.
+
+### Production v3
+Read [the v3 booth upgrades](docs/PRODUCTION_V3.md) for the 60Hz engine, tactical effects, deflection, broadcast design, share image, and measurement boundaries. New WebStorm configs are `Dev_Booth_Kiosk`, `Build_Itch_Bundle`, `Verify_Unit_Tests` (PyCharm `Extract_GRID_Priors` reads `STL_DATA_DIR`).
