@@ -16,3 +16,9 @@ local-data/
 *.local.json
 __pycache__/
 qa-media/
+
+STL_DATA_DIR/
+stl-data/
+grid-data/
+*.zst.partial
+.pytest_cache/

@@ -31,7 +31,7 @@ def test_cohort_threshold_counts_and_overlap():
     assert exact=={"side":"attacker","kind":"exact","rounds":20,"wins":11,"rate":55.0,"allies":3,"enemies":2}
 
 def test_public_aggregates_have_only_non_reconstructable_fields():
-    data=json.loads((ROOT/"src/clutch-priors.json").read_text(encoding="utf-8"))
+    data=json.loads((ROOT/"src/data/scenarios_aggregate.json").read_text(encoding="utf-8"))
     assert data["eligibleRounds"]==959
     assert all(row["rounds"]>=data["minimumCohort"] and 0<=row["wins"]<=row["rounds"] for row in data["cohorts"])
     assert all(set(row)<=set("side kind rounds wins rate allies enemies balance".split()) for row in data["cohorts"])

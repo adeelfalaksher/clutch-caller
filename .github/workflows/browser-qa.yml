@@ -1,7 +1,7 @@
 name: Browser QA and media
 on:
   push:
-    branches: [main, competition-edition, jetbrains-scorecard, booth-production-v2]
+    branches: [main, competition-edition, jetbrains-scorecard, booth-production-v2, broadcast-hud-v3]
     paths:
       - 'src/**'
       - 'fonts/**'
@@ -9,7 +9,7 @@ on:
       - 'tests/**'
       - 'package.json'
       - 'package-lock.json'
-      - 'vite.config.mjs'
+      - 'vite.config.ts'
       - 'tsconfig.json'
       - 'index.html'
       - 'style.css'

@@ -1,8 +1,8 @@
 """Aggregate post-plant round outcomes from authorized local GRID feeds.
 Python 3.14+ (or pip install zstandard for older Python).
-No raw state, IDs, coordinates, or source rows are emitted. 
+No raw state, IDs, coordinates, or source rows are emitted.
 """
-import argparse, csv, json, pathlib, urllib.request, concurrent.futures, collections, time
+import argparse, csv, json, pathlib, urllib.request, concurrent.futures, collections, time, os, io
 try:
     from compression import zstd
 except ImportError:
@@ -32,37 +32,39 @@ def alive(team):
     return sum(p['alive'] for p in ps)
 def read_file(p, valid):
     plants={}; ends={}; bad=set()
-    with zstd.open(p,'rt',encoding='utf-8') as f:
-        for line in f:
-            if not any(t in line for t in ('"player-completed-plantBomb"','"game-ended-round"','"player-!completed-plantBomb"','"series-!started-game"')): continue
-            env=json.loads(line)
-            for e in env.get('events',[]):
-                t=e.get('type')
-                if t not in ('player-completed-plantBomb','game-ended-round','player-!completed-plantBomb','series-!started-game'): continue
-                if not e.get('includesFullState'): continue
-                gs=(e.get('seriesState') or {}).get('games') or []
-                if not gs: continue
-                g=gs[-1]; gid=str(g.get('id')); 
-                if gid not in valid: continue
-                rs=g.get('segments') or []
-                if not rs: continue
-                r=rs[-1]; key=(gid,str(r.get('id')))
-                ts=r.get('teams') or []
-                if len(ts)!=2: continue
-                mine=[x for x in ts if x.get('name') in C9 and str(x.get('id'))==valid[gid]]
-                if len(mine)!=1: continue
-                a=mine[0]; b=next(x for x in ts if x is not a)
-                if t.startswith('player-!') or t.startswith('series-!'): bad.add(key); continue
-                if t=='player-completed-plantBomb':
-                    m,n=alive(a),alive(b)
-                    if m is None or n is None or not (1<=m<=5 and 1<=n<=5): continue
-                    side=a.get('side')
-                    if side not in ('attacker','defender'): continue
-                    if key in plants: bad.add(key)
-                    plants[key]=(side,m,n)
-                elif t=='game-ended-round':
-                    if r.get('finished') is not True or sum(x.get('won') is True for x in ts)!=1: continue
-                    ends[key]=a.get('won') is True
+    with p.open('rb') as compressed:
+        stream = zstd.ZstdDecompressor().stream_reader(compressed) if hasattr(zstd.ZstdDecompressor, 'stream_reader') else zstd.open(compressed, 'rb')
+        with io.TextIOWrapper(stream, encoding='utf-8') as f:
+            for line in f:
+                if not any(t in line for t in ('"player-completed-plantBomb"','"game-ended-round"','"player-!completed-plantBomb"','"series-!started-game"')): continue
+                env=json.loads(line)
+                for e in env.get('events',[]):
+                    t=e.get('type')
+                    if t not in ('player-completed-plantBomb','game-ended-round','player-!completed-plantBomb','series-!started-game'): continue
+                    if not e.get('includesFullState'): continue
+                    gs=(e.get('seriesState') or {}).get('games') or []
+                    if not gs: continue
+                    g=gs[-1]; gid=str(g.get('id'));
+                    if gid not in valid: continue
+                    rs=g.get('segments') or []
+                    if not rs: continue
+                    r=rs[-1]; key=(gid,str(r.get('id')))
+                    ts=r.get('teams') or []
+                    if len(ts)!=2: continue
+                    mine=[x for x in ts if x.get('name') in C9 and str(x.get('id'))==valid[gid]]
+                    if len(mine)!=1: continue
+                    a=mine[0]; b=next(x for x in ts if x is not a)
+                    if t.startswith('player-!') or t.startswith('series-!'): bad.add(key); continue
+                    if t=='player-completed-plantBomb':
+                        m,n=alive(a),alive(b)
+                        if m is None or n is None or not (1<=m<=5 and 1<=n<=5): continue
+                        side=a.get('side')
+                        if side not in ('attacker','defender'): continue
+                        if key in plants: bad.add(key)
+                        plants[key]=(side,m,n)
+                    elif t=='game-ended-round':
+                        if r.get('finished') is not True or sum(x.get('won') is True for x in ts)!=1: continue
+                        ends[key]=a.get('won') is True
     return [(v,ends[k]) for k,v in plants.items() if k in ends and k not in bad]
 def summarize(outcomes,minimum=20):
     counts=collections.defaultdict(lambda:[0,0])
@@ -80,10 +82,12 @@ def summarize(outcomes,minimum=20):
     return result
 def main():
     cli=argparse.ArgumentParser()
-    cli.add_argument('--data-dir',type=pathlib.Path,required=True)
-    cli.add_argument('--out',type=pathlib.Path,required=True)
+    cli.add_argument('--data-dir',type=pathlib.Path,default=os.environ.get('STL_DATA_DIR'),help='Authorized local GRID directory; defaults to STL_DATA_DIR')
+    cli.add_argument('--out',type=pathlib.Path,default=pathlib.Path('src/data/scenarios_aggregate.json'))
     cli.add_argument('--download',action='store_true',help='Fetch only licensed Cloud9 series and two indexes into data directory outside project')
-    args=cli.parse_args(); root=args.data_dir.resolve()
+    args=cli.parse_args();
+    if not args.data_dir: cli.error('Set STL_DATA_DIR or pass --data-dir; raw data stays outside the repository')
+    root=args.data_dir.resolve()
     manifest=rows(fetch(root,'val/series.csv',args.download))
     games=rows(fetch(root,'meta/games.csv',args.download))
     valid={}
@@ -101,7 +105,7 @@ def main():
         p=root/rel
         if not p.exists():continue
         outcomes.extend(read_file(p,valid));read+=1
-        print(f'Processed {read}/{len(files)} feeds · {len(outcomes)} eligible rounds',flush=True)
+        print(f'Processed {read}/{len(files)} feeds Â· {len(outcomes)} eligible rounds',flush=True)
     if read!=len(files): raise SystemExit('Incomplete candidate series coverage; no published output')
     result={'method':'post-plant snapshot joined to finalized round','candidateSeries':len(files),'seriesRead':read,'eligibleRounds':len(outcomes),'minimumCohort':20,'cohorts':summarize(outcomes)}
     if not result['cohorts']:raise SystemExit('No eligible cohorts')
