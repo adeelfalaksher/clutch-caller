@@ -1,109 +1,124 @@
 /**
- * Procedural arena materials and vector spacecraft.
- * Render-only: all normalized hit targets, lane positions and collision rules
- * remain owned by booth-engine.mjs / combat.ts. Cached per size/round.
+ * The Skyport: original low-poly, shaded game scenery and vehicles.
+ * All gameplay coordinates stay normalized; only presentation changes.
+ * Background is cached by arena.js; drawCraft and drawDrone are lightweight.
  */
-type Point = readonly [number, number];
+type Point = readonly [number,number];
 type Poly = readonly Point[];
-
-function polygon(c: CanvasRenderingContext2D, p: Poly, fill: string, stroke?: string, width = 1) {
-  c.beginPath();
-  p.forEach(([x,y],i)=> i ? c.lineTo(x,y) : c.moveTo(x,y));
-  c.closePath(); c.fillStyle=fill; c.fill();
-  if(stroke){ c.strokeStyle=stroke; c.lineWidth=width; c.stroke(); }
+function poly(c:CanvasRenderingContext2D,p:Poly,fill:string|CanvasGradient,stroke?:string,width=1){
+  c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();
+  c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}
 }
-function segment(c:CanvasRenderingContext2D,x:number,y:number,X:number,Y:number,color:string,width=1){
-  c.beginPath(); c.moveTo(x,y); c.lineTo(X,Y); c.strokeStyle=color; c.lineWidth=width; c.stroke();
+function line(c:CanvasRenderingContext2D,x:number,y:number,X:number,Y:number,col:string,w=1){
+  c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=col;c.lineWidth=w;c.stroke()
 }
-function disc(c:CanvasRenderingContext2D,x:number,y:number,r:number,fill:string,stroke?:string,width=1){
-  c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fillStyle=fill; c.fill();
-  if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}
+function oval(c:CanvasRenderingContext2D,x:number,y:number,rx:number,ry:number,fill:string,stroke?:string,w=1){
+  c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,Math.PI*2);c.fillStyle=fill;c.fill();
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke()}
 }
-const PALE='#8AB6CD',CYAN='#4BD3FF',INK='#07121E';
-/** Polished original broadcast arena, drawn once for each size / round. */
-export function drawField(c:CanvasRenderingContext2D,w:number,h:number,players:number,round:number) {
-  const ambient=c.createLinearGradient(0,0,0,h);
-  ambient.addColorStop(0,'#050C17'); ambient.addColorStop(.5,'#0C1A2B');ambient.addColorStop(1,'#030811');
-  c.fillStyle=ambient;c.fillRect(0,0,w,h);
-  const accent=round===2?'#479F9B':round===1?'#7B9FC2':'#4187A9';
+function noise(i:number){ const n=Math.sin(i*127.1+311.7)*43758.5453;return n-Math.floor(n) }
+export function drawField(c:CanvasRenderingContext2D,w:number,h:number,players:number,round:number){
+  const sky=c.createLinearGradient(0,0,0,h);
+  sky.addColorStop(0,'#b5d0d9');sky.addColorStop(.45,'#789ba9');sky.addColorStop(1,'#314550');
+  c.fillStyle=sky;c.fillRect(0,0,w,h);
+  // Distant ridges and a layer of cloud, drawn from original deterministic geometry.
+  for(let i=0;i<3;i++){
+    const pts:Point[]=[[0,h*(.27+.09*i)]];
+    for(let j=0;j<=18;j++)pts.push([w*j/18,h*(.20+i*.12-noise(j+20*i)*.14)]);
+    pts.push([w,h],[0,h]);poly(c,pts,['#819fa9','#69858f','#49646e'][i]);
+  }
+  for(let i=0;i<24;i++){
+    const x=noise(i+90)*w,y=h*(.1+noise(i+130)*.84);
+    oval(c,x,y,w*(.032+noise(i+60)*.077),h*.014,'#d6e9eb25');
+  }
   for(let i=0;i<players;i++){
-    const fw=w/players,left=i*fw,x=(v:number)=>left+fw*v,y=(v:number)=>h*v;
-    const p=(coords:Poly):Point[]=>coords.map(([u,v])=>[x(u),y(v)]);
-    const hull:Poly=[[.055,.145],[.16,.055],[.84,.055],[.945,.145],[.977,.84],[.89,.967],[.11,.967],[.023,.84]];
-    polygon(c,p([[.03,.18],[.15,.085],[.85,.085],[.97,.18],[.995,.88],[.90,.996],[.10,.996],[.005,.88]]),'#02070E','#1C3449',2);
-    polygon(c,p(hull),'#172C40','#60849D',1.35);
-    const deck:Poly=[[.08,.18],[.19,.09],[.81,.09],[.92,.18],[.946,.81],[.866,.924],[.134,.924],[.054,.81]];
-    const material=c.createLinearGradient(0,y(.10),0,y(.94));
-    material.addColorStop(0,'#243A4D');material.addColorStop(.42,'#172E43');material.addColorStop(1,'#0D1E30');
-    c.save();c.beginPath();p(deck).forEach(([X,Y],k)=>k?c.lineTo(X,Y):c.moveTo(X,Y));c.closePath();c.clip();
-    c.fillStyle=material;c.fillRect(left,0,fw,h);
-    for(let j=0;j<13;j++){const v=.12+j*.065;segment(c,x(.047),y(v),x(.953),y(v),'#739BB31A',1)}
-    for(let j=0;j<21;j++){const u=.05+j*.045;segment(c,x(u),y(.07),x(u),y(.95),'#719AB318',1)}
-    // Three continuous inset lanes. The edges are angled while all gameplay
-    // objects stay in the engine's untransformed normalized coordinates.
-    for(let j=0;j<3;j++){
-      const mid=[.20,.50,.80][j],wide=.129,narrow=.104;
-      const trench:Poly=[[mid-narrow,.155],[mid+narrow,.155],[mid+wide,.24],[mid+wide,.80],[mid+narrow,.885],[mid-narrow,.885],[mid-wide,.80],[mid-wide,.24]];
-      polygon(c,p(trench),'#061321','#6585A05B',1.2);
-      const inner:Poly=[[mid-narrow+.012,.177],[mid+narrow-.012,.177],[mid+wide-.012,.252],[mid+wide-.012,.785],[mid+narrow-.012,.860],[mid-narrow+.012,.860],[mid-wide+.012,.785],[mid-wide+.012,.252]];
-      polygon(c,p(inner),j===1?'#1A3D54':'#142C40','#51728C',1);
-      segment(c,x(mid-narrow+.013),y(.185),x(mid+narrow-.013),y(.185),'#A7C3D5',2);
-      segment(c,x(mid-narrow+.013),y(.850),x(mid+narrow-.013),y(.850),accent,3);
-      for(let k=0;k<5;k++){
-        const v=.26+k*.12;
-        segment(c,x(mid-wide+.016),y(v),x(mid-wide+.035),y(v),'#7195AE',1.5);
-        segment(c,x(mid+wide-.016),y(v),x(mid+wide-.035),y(v),'#7195AE',1.5);
+    const fw=w/players,l=i*fw,X=(u:number)=>l+u*fw,Y=(v:number)=>v*h;
+    const p=(v:Poly)=>v.map(([u,z])=>[X(u),Y(z)] as Point);
+    const shape:Poly=[[.065,.075],[.935,.075],[.985,.19],[.985,.86],[.91,.963],[.09,.963],[.015,.86],[.015,.19]];
+    // Suspended platform: extrusion, bevel, rim, then matte deck.
+    const shadow:Poly=shape.map(([u,v])=>[u,Math.min(.995,v+.032)]);
+    poly(c,p(shadow),'#18303b','#162b33',1.5);
+    poly(c,p(shape),'#c4d0cd','#263c46',2);
+    const floor:Poly=[[.079,.122],[.921,.122],[.964,.216],[.964,.835],[.89,.918],[.11,.918],[.036,.835],[.036,.216]];
+    const deck=c.createLinearGradient(0,Y(.12),0,Y(.92));
+    deck.addColorStop(0,'#46545a');deck.addColorStop(.5,'#37454b');deck.addColorStop(1,'#273940');
+    poly(c,p(floor),deck,'#142730',2);
+    c.save();c.beginPath();p(floor).forEach(([x,y],k)=>k?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.clip();
+    // Wide continuous travel lanes with pale runway markings, not a wireframe grid.
+    for(let lane=0;lane<3;lane++){
+      const mid=[.2,.5,.8][lane],u=mid-.135;
+      c.fillStyle=lane===1?'#42565e':'#35474e';c.fillRect(X(u),Y(.14),fw*.27,h*.73);
+      for(let z=0;z<7;z++){
+        const v=.18+z*.102;
+        line(c,X(u+.012),Y(v),X(u+.026),Y(v),'#9caeac',2);
+        line(c,X(u+.244),Y(v),X(u+.258),Y(v),'#9caeac',2);
       }
-      c.save();c.setLineDash([3,10]);segment(c,x(mid),y(.21),x(mid),y(.81),'#648DA733',1);c.restore();
+      for(const v of [.17,.83]){
+        c.fillStyle='#d8e0d9';c.fillRect(X(mid-.034),Y(v),fw*.068,h*.011);
+        c.fillStyle='#8eabae';c.fillRect(X(mid-.016),Y(v+.018),fw*.032,h*.005);
+      }
+      // Landing areas and broad hard-surface panels.
+      poly(c,p([[mid-.096,.67],[mid+.096,.67],[mid+.115,.72],[mid+.115,.82],[mid-.115,.82],[mid-.115,.72]]),'#293f48','#a7b9b5',1.2);
+      line(c,X(mid-.08),Y(.804),X(mid+.08),Y(.804),'#d5ddd2',2);
+      c.fillStyle='#668289';c.fillRect(X(mid-.07),Y(.816),fw*.14,h*.005);
     }
-    // Industrial divider rails, heat grilles and narrow deck lights.
     for(const u of [.35,.65]){
-      polygon(c,p([[u-.014,.15],[u+.014,.15],[u+.017,.85],[u-.017,.85]]),'#0B1825','#53748B',1);
-      for(let j=0;j<15;j++){
-        const v=.18+j*.043;segment(c,x(u-.011),y(v),x(u+.011),y(v),'#40617B',1.2);
+      c.fillStyle='#253840';c.fillRect(X(u-.013),Y(.12),fw*.026,h*.80);
+      for(let j=0;j<18;j++){
+        const v=.15+j*.041;
+        line(c,X(u-.009),Y(v),X(u+.009),Y(v),'#6c8487',1.2);
       }
-      segment(c,x(u),y(.17),x(u),y(.23),CYAN,2);
-      segment(c,x(u),y(.78),x(u),y(.84),CYAN,2);
+      c.fillStyle='#dae1d8';for(let j=0;j<5;j++)c.fillRect(X(u-.002),Y(.23+j*.12),fw*.004,h*.035);
     }
+    for(let i2=0;i2<90;i2++){const u=.06+noise(i2+300)*.88,v=.13+noise(i2+400)*.78;line(c,X(u),Y(v),X(u+.004+noise(i2+600)*.009),Y(v),'#ced3c512',1)}
     c.restore();
-    // Angled sidewalls and fan-out hint at physical depth.
+    // Maintenance pylons at the side and safety chevrons on end caps.
     for(const side of [0,1]){
-      const flip=(u:number)=>side?1-u:u;
-      const q=(v:Poly):Point[]=>v.map(([u,V])=>[x(flip(u)),y(V)]);
-      polygon(c,q([[.055,.145],[.08,.18],[.054,.81],[.023,.84]]),'#243F56','#6B8BA1',1);
-      polygon(c,q([[.08,.18],[.105,.21],[.08,.78],[.054,.81]]),'#0C1927','#34546A',1);
-      for(let k=0;k<4;k++){
-        const v=.26+k*.15;
-        polygon(c,q([[.036,v],[.061,v-.022],[.060,v+.014],[.035,v+.033]]),'#B8D3DD','#1A3547',.75);
-        segment(c,x(flip(.047)),y(v+.005),x(flip(.057)),y(v-.008),CYAN,1.8);
+      const f=(u:number)=>side?1-u:u;
+      const q=(pts:Poly)=>pts.map(([u,v])=>[X(f(u)),Y(v)] as Point);
+      for(let j=0;j<4;j++){
+        const v=.24+j*.16;
+        poly(c,q([[.022,v+.018],[.055,v+.005],[.056,v+.055],[.022,v+.07]]),'#243d47');
+        poly(c,q([[.022,v],[.055,v-.014],[.056,v+.035],[.022,v+.049]]),'#aebebd','#203740',1);
+        line(c,X(f(.03)),Y(v+.005),X(f(.045)),Y(v-.002),'#e6eee2',2);
       }
-      segment(c,x(flip(.065)),y(.19),x(flip(.041)),y(.77),accent,2);
     }
-    polygon(c,p([[.11,.967],[.134,.924],[.866,.924],[.89,.967]]),'#304B61','#6D8BA1',1.2);
-    for(let j=0;j<11;j++){const u=.18+j*.064;segment(c,x(u),y(.946),x(u+.018),y(.946),j===5?CYAN:'#698399',2);}
-    segment(c,x(.19),y(.09),x(.81),y(.09),accent,3);
-    // Divide left and right headings with registration ticks, no decorative copy.
-    for(const u of [.16,.84]){segment(c,x(u-.026),y(.06),x(u+.026),y(.06),PALE,2);segment(c,x(u-.026),y(.96),x(u+.026),y(.96),PALE,2);}
+    const accent=round===0?'#a6dce9':round===1?'#d4c597':'#a5cfbf';
+    for(let j=0;j<12;j++){
+      const u=.115+j*.066;
+      poly(c,p([[u,.087],[u+.029,.087],[u+.01,.111],[u-.019,.111]]),j%2?'#243b43':accent);
+      poly(c,p([[u,.933],[u+.029,.933],[u+.01,.949],[u-.019,.949]]),j%2?'#243b43':'#e1e5dc');
+    }
+    // Three numbered runway bays; text avoids the active targeting area.
+    c.font='700 '+Math.max(9,Math.min(18,fw*.025))+'px "JetBrains Mono",monospace';c.textAlign='center';
+    c.fillStyle='#d4dfdc';for(let j=0;j<3;j++)c.fillText('0'+(j+1),X(.2+.3*j),Y(.896))
   }
 }
-/** Player craft: angular armored silhouette, emissive central cockpit. */
-export function drawCraft(c:CanvasRenderingContext2D,x:number,y:number,r:number,color:string,held=false){
-  const p=(coords:Poly):Point[]=>coords.map(([u,v])=>[x+r*u,y+r*v]);
-  polygon(c,p([[-1.15,.12],[-.7,-.10],[-.36,-.68],[0,-1.2],[.36,-.68],[.7,-.1],[1.15,.12],[.94,.84],[.43,.58],[0,.87],[-.43,.58],[-.94,.84]]),'#020B14',color,1.3);
-  polygon(c,p([[-.94,.18],[-.55,-.19],[-.42,.64],[-.83,.55]]),'#6C91A7','#A9C7D6',.8);
-  polygon(c,p([[.94,.18],[.55,-.19],[.42,.64],[.83,.55]]),'#6C91A7','#A9C7D6',.8);
-  polygon(c,p([[0,-1.14],[.42,-.36],[.40,.50],[0,.76],[-.40,.50],[-.42,-.36]]),'#28495F','#C7E0EB',1.1);
-  polygon(c,p([[0,-.74],[.22,-.23],[.16,.30],[0,.43],[-.16,.30],[-.22,-.23]]),color,'#C8F4FF',1);
-  segment(c,x-r*.82,y+r*.47,x-r*.55,y+r*.58,color,2.5);
-  segment(c,x+r*.82,y+r*.47,x+r*.55,y+r*.58,color,2.5);
-  if(held){disc(c,x,y,r*1.22,'#2ED8FF12',color,2);}
+export function drawCraft(c:CanvasRenderingContext2D,x:number,y:number,r:number,col:string,held=false){
+  const p=(v:Poly)=>v.map(([u,z])=>[x+r*u,y+r*z] as Point);
+  oval(c,x+r*.11,y+r*.50,r*1.31,r*.65,'#08172288');
+  const body:Poly=[[-1.24,.42],[-.85,-.22],[-.40,-.24],[0,-1.32],[.40,-.24],[.85,-.22],[1.24,.42],[.82,.99],[.32,.70],[0,.91],[-.32,.70],[-.82,.99]];
+  poly(c,p(body.map(([u,v])=>[u,v+.15])),'#091d29','#173340',1.5);
+  poly(c,p(body),'#e1e4dc','#102f3b',1.1);
+  poly(c,p([[-1.16,.42],[-.85,-.22],[-.44,-.21],[-.38,.55],[-.77,.87]]),'#8eaaa9','#eff5e8',.7);
+  poly(c,p([[1.16,.42],[.85,-.22],[.44,-.21],[.38,.55],[.77,.87]]),'#567c86','#b7cccd',.7);
+  poly(c,p([[0,-1.25],[.39,-.20],[.29,.58],[0,.82],[-.29,.58],[-.39,-.20]]),'#f0f1e5','#425b61',1);
+  poly(c,p([[0,-.83],[.22,-.21],[.16,.22],[0,.40],[-.16,.22],[-.22,-.21]]),'#152f42','#5a8eaa',1);
+  poly(c,p([[0,-.69],[.12,-.19],[.06,.10],[-.13,-.20]]),col);
+  for(const side of [-1,1]){
+    poly(c,p([[side*.54,.58],[side*.92,.66],[side*.76,.90],[side*.43,.72]]),'#173645');
+    line(c,x+side*r*.54,y+r*.72,x+side*r*.78,y+r*.83,col,Math.max(2,r*.12));
+  }
+  if(held){c.beginPath();c.ellipse(x,y,r*1.27,r*1.38,0,0,Math.PI*2);c.strokeStyle=col;c.lineWidth=2.5;c.stroke()}
 }
-/** Orange winged target, cyan/white aiming bracket is drawn by caller. */
 export function drawDrone(c:CanvasRenderingContext2D,x:number,y:number,r:number){
-  const p=(coords:Poly):Point[]=>coords.map(([u,v])=>[x+r*u,y+r*v]);
-  polygon(c,p([[-.78,-.29],[-.47,-.52],[-.24,-.29],[.24,-.29],[.47,-.52],[.78,-.29],[.65,.38],[.33,.25],[0,.64],[-.33,.25],[-.65,.38]]),'#152333','#EFCB94',1.3);
-  polygon(c,p([[-.67,-.25],[-.47,-.40],[-.31,-.11],[-.44,.25],[-.59,.22]]),'#A36F36','#FFE6BC',.8);
-  polygon(c,p([[.67,-.25],[.47,-.40],[.31,-.11],[.44,.25],[.59,.22]]),'#A36F36','#FFE6BC',.8);
-  polygon(c,p([[0,-.41],[.3,0],[0,.46],[-.3,0]]),'#51321F','#FFC477',1.8);
-  disc(c,x,y,r*.14,'#FFF4D1','#FFC477',1.6);
+  const p=(v:Poly)=>v.map(([u,z])=>[x+r*u,y+r*z] as Point);
+  oval(c,x+r*.11,y+r*.39,r*.81,r*.32,'#101a2599');
+  const body:Poly=[[-.92,-.24],[-.62,-.53],[-.28,-.37],[0,-.65],[.28,-.37],[.62,-.53],[.92,-.24],[.74,.32],[.33,.31],[0,.63],[-.33,.31],[-.74,.32]];
+  poly(c,p(body.map(([u,v])=>[u,v+.12])),'#442c2a','#17242c',1.1);
+  poly(c,p(body),'#d9944e','#ffe8c4',1.2);
+  poly(c,p([[-.83,-.24],[-.59,-.43],[-.33,-.29],[-.40,.16],[-.67,.22]]),'#f8d197','#a06b3b',.8);
+  poly(c,p([[.83,-.24],[.59,-.43],[.33,-.29],[.40,.16],[.67,.22]]),'#9d6539','#f6c27c',.8);
+  poly(c,p([[0,-.56],[.3,-.07],[.22,.31],[0,.54],[-.22,.31],[-.3,-.07]]),'#55332c','#f6d9aa',1);
+  oval(c,x,y-r*.04,r*.12,r*.18,'#fff5d5','#fff2bd',1);
 }

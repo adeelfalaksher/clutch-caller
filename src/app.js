@@ -1,3 +1,4 @@
+import {initialWarmup,warmupTarget,moveWarmup,shootWarmup} from './ui/Warmup.ts';
 import {trainingElapsed,drillStartMs,trainingFeedback} from './ui/Training.ts';
 import {SoundEngine} from './audio/SoundEngine.ts';
 import {cleanCallsign,actionPlayer} from './input/InputManager.ts';
@@ -13,6 +14,18 @@ const isViewer=new URLSearchParams(location.search).get('screen')==='spectator';
 let settings=prefs(),playing=false,match=null,lastInteraction=performance.now(),lastSent=0,lastFrame=0,board=[],latest=null,finished=null;
 const audio=new SoundEngine();let lastPulse='',lastWarning='',viewerReceived=0;
 let viewerState=null,finishing=false,finishedReplay=null,padPrevious=[],lastSound='',padLabel='';
+let warmupState=initialWarmup();
+function renderWarmup(){
+ const t=warmupTarget(warmupState),complete=!t;
+ $('warmupCount').textContent=warmupState.hits+' / 3 targets';
+ $('warmupFeedback').textContent=complete?'All targets hit. You are ready.':warmupState.last==='hit'?'Nice shot. Find the next drone.':warmupState.last==='miss'?'Missed. Aim at the orange drone.':'Ready when you are.';
+ $('warmupContinue').hidden=!complete;
+ $('warmupLeft').disabled=complete;$('warmupFire').disabled=complete;$('warmupRight').disabled=complete;
+ drawArena($('warmupArena'),{phase:'play',round:0,signal:{phase:0,slot:warmupState.hits,active:!complete,warning:false,hazard:4,target:t||{x:.5,y:.31}},players:[{name:'YOU',lane:warmupState.lane,choice:0,hitSlot:-1,combo:0,held:false}],shake:false},performance.now(),true);
+}
+function warmupMove(delta){warmupState=moveWarmup(warmupState,delta);renderWarmup()}
+function warmupFire(point){const previous=warmupState.hits;warmupState=shootWarmup(warmupState,point);if(warmupState.hits>previous)beep('hit');renderWarmup();if(!warmupTarget(warmupState))$('warmupContinue').focus();}
+function openWarmup(){warmupState=initialWarmup();$('warmup').showModal();requestAnimationFrame(()=>{renderWarmup();$('warmupArena').focus()});}
 const activeEvent=()=>dailySeed(settings.eventName);
 const fmt=n=>Number(n).toFixed(0).toString().padStart(2,'0');
 const seconds=n=>(Math.max(0,n)/1000).toFixed(2).padStart(5,'0');
@@ -46,35 +59,35 @@ function aim(i,point,move=true){sendInput({p:i,type:'aim',point,move});}
 function updateChoices(){
  if(!match)return;
  const p=match.players[0],s=match.scenarios[match.round];if(!s)return;
- $('scenarioTitle').textContent=s.title.replace(' / BALANCE','');$('scenarioContext').textContent=s.historical.side==='defender'?'Take back the objective. Choose how much risk to accept.':'Defend the objective. Choose how much risk to accept.';
+ $('scenarioTitle').textContent=s.title.replace(' / BALANCE','');$('scenarioContext').textContent=s.historical.side==='defender'?'Take back the relay. Pick a safe, balanced or risky call.':'Protect the relay. Pick a safe, balanced or risky call.';
  const h=s.historical,history=$('historical');history.dataset.rate=String(h.rate);
  const top=document.createElement('div');top.className='hist-top';
  const rate=document.createElement('strong');rate.textContent=h.rate.toFixed(1)+'%';
- const label=document.createElement('span');label.textContent=h.wins+'/'+h.rounds+' observed round wins';
+ const label=document.createElement('span');label.textContent=h.wins+' wins in '+h.rounds+' comparable pro rounds';
  top.append(rate,label);
  const track=document.createElement('div');track.className='hist-track';track.setAttribute('aria-hidden','true');
  const fill=document.createElement('span');fill.style.width=h.rate+'%';track.append(fill);
- const help=document.createElement('span');help.textContent=s.pressure+' · Historical win share. Compare points for winning vs losing.';
+ const help=document.createElement('span');help.textContent=s.pressure+' · Historical win rate, not a prediction of your shot.';
  history.replaceChildren(top,track,help);
  const box=$('choices');box.replaceChildren();
  CALLS.forEach((call,i)=>{
   const btn=document.createElement('button');btn.type='button';
   const key=document.createElement('b');key.textContent=String(i+1);
-  const name=document.createElement('span');name.className='choice-name';name.textContent=['Safe · Reserve','Balanced · Pinch','Risky · Overdrive'][i];
-  const payoff=document.createElement('span');payoff.className='choice-payoff';payoff.textContent=call.win===call.loss?'+'+call.win+' always':'+'+call.win+' / '+call.loss;
-  const trait=document.createElement('small');trait.textContent=call.trait;
+  const name=document.createElement('span');name.className='choice-name';name.textContent=['Safe','Balanced','High risk'][i];
+  const payoff=document.createElement('span');payoff.className='choice-payoff';payoff.textContent=call.win===call.loss?'+'+call.win+' guaranteed':'Win +'+call.win+' / lose '+call.loss;
+  const trait=document.createElement('small');trait.textContent=['Protect yourself from the first blast','Larger target hit area','More action points, more damage'][i];
   btn.append(key,name,payoff,trait);btn.classList.toggle('selected',p.choice===i);btn.disabled=p.choice!==null;
   btn.setAttribute('aria-pressed',String(p.choice===i));btn.addEventListener('click',()=>chosen(0,i));box.append(btn);
  });
- $('callHint').textContent=match.mode==='duel'?'P1: A / S / D. P2: Left / Down / Right. Choices lock.':p.choice===null?'Press 1, 2 or 3, or tap a call. Best expected value earns 2x execution points.':'Call locked. Get ready to execute.';
+ $('callHint').textContent=match.mode==='duel'?'P1: A / S / D. P2: Left / Down / Right. Choices lock.':p.choice===null?'Choose 1, 2 or 3. Best risk/reward doubles action points.':'Call locked. Get ready to execute.';
  if(match.mode==='duel'&&match.players[1].choice!==null)$('callHint').textContent+=' / P2 locked';
  $('trainingStart').hidden=!match.training;$('trainingStart').disabled=p.choice===null;$('trainingFeedback').hidden=!match.training||p.choice===null;
- if(match.training){$('callHint').textContent=p.choice===null?'No timer. Select one tactic to see the risk and reward.':'Ready? Start the 10-second drill.';if(p.choice!==null)$('trainingFeedback').textContent=trainingFeedback(p.choice,s.best,s.values[p.choice],s.values[s.best]);}
+ if(match.training){$('callHint').textContent=p.choice===null?'No timer. Pick a call to see why it scores well.':'Ready? Start the 10-second drill.';if(p.choice!==null)$('trainingFeedback').textContent=trainingFeedback(p.choice,s.best,s.values[p.choice],s.values[s.best]);}
 }
 function displayRound(round){document.body.dataset.phase='call';window.scrollTo({top:0,behavior:'instant'});$('arenaHud').textContent='';
  $('roundTitle').textContent='ROUND '+fmt(round+1);$('challenge').textContent=['Target strike','Precision timing','Relay defense'][round];$('callHeading').textContent=match.training?'LEARN THE CALL':'CHOOSE YOUR TACTIC';$('callPanel').hidden=false;
  [...$('rounds').children].forEach((s,i)=>{s.className=i===round?'active':i<round?'done':''});
- updateChoices();$('instruction').textContent=match.training?'Take your time. Choose a tactic and learn why it scores well.':'Choose the tactic with the best expected points. The best call doubles execution points.';
+ updateChoices();$('instruction').textContent=match.training?'Take your time. Choose a tactic and learn why it scores well.':'Use the historic win rate to choose the best risk/reward. Then play.';
 }
 function playPhase(){
  document.body.dataset.phase='play';$('callPanel').hidden=true;window.scrollTo({top:0,behavior:'instant'});
@@ -136,11 +149,12 @@ function download(blob,name){const a=document.createElement('a');a.href=URL.crea
 function saveCard(){if(!finished)return;const m=finished;void document.fonts.ready.then(()=>{if(!m)return;const c=document.createElement('canvas');c.width=1200;c.height=630;const x=c.getContext('2d');x.fillStyle='#090C10';x.fillRect(0,0,1200,630);x.fillStyle='#00AEEF';x.fillRect(0,0,1200,8);x.font='700 58px "Barlow Condensed",Arial';x.fillStyle='#F4F7FA';x.fillText('CLUTCH CALLER / ARCADE COMBINE',40,77);x.font='500 17px "JetBrains Mono",monospace';x.fillStyle='#ABB7C5';x.fillText('45 SECONDS  /  03 ROUNDS  /  '+dayKey(),43,108);const num=m.players.length;const w=(1120-(num-1)*16)/num;for(let i=0;i<num;i++){const p=m.players[i],metrics=reportMetrics(p),left=40+i*(w+16),yy=135;x.fillStyle='#11161D';x.fillRect(left,yy,w,430);x.fillStyle=i?'#F59E0B':'#00AEEF';x.fillRect(left,yy,w,3);x.font='700 28px "Barlow Condensed",Arial';x.fillText(p.name,left+20,yy+36);x.font='700 48px "JetBrains Mono",monospace';x.fillText(p.score.toLocaleString('en-US')+' PTS',left+20,yy+87,w-40);const cols=2,col=(w-44)/cols;metrics.forEach(([label,value],j)=>{const px=left+20+(j%cols)*col,py=yy+119+Math.floor(j/cols)*56;x.fillStyle='#7D8B9E';x.font='500 12px "JetBrains Mono",monospace';x.fillText(label,px,py,col-8);x.fillStyle='#F4F7FA';x.font='700 20px "JetBrains Mono",monospace';x.fillText(value,px,py+24,col-12);});}x.font='500 13px "JetBrains Mono",monospace';x.fillStyle='#ABB7C5';x.fillText('ARCADE METRICS / LOCAL EVENT SCORE / NOT A PROFESSIONAL PLAYER RATING',40,605);c.toBlob(b=>{if(b)download(b,'clutch-caller-score.png')},'image/png');});}
 async function openStaff(){if(!$('settings').open){$('settings').showModal();$('settings').scrollTop=0;}lastInteraction=performance.now();$('eventName').value=normalizeEvent(settings.eventName);$('lockSeed').checked=settings.lockSeed;$('applyEvent').disabled=playing||finishing;$('eventName').disabled=playing||finishing;$('lockSeed').disabled=playing||finishing;$('sessionStats').textContent='Loading today’s local runs…';const entries=await today();const total=new Set(entries.map(e=>e.matchId||e.id)).size;const analytics=sessionSummary(activeEvent().name);$('sessionStats').textContent='Today: '+total+' completed sessions · '+entries.length+' player runs';$('eventStats').textContent=activeEvent().name+': '+analytics.started+' starts · '+analytics.completed+' completed · '+analytics.exited+' exits · '+analytics.unfinished+' unfinished';}
 function updateSettings(){
- audio.configure(!!settings.sound,!!settings.loud);$('sound').textContent=settings.sound?'Sound on':'Sound off';$('toggleSound').checked=settings.sound;$('reduceMotion').checked=settings.reduced;$('shake').checked=settings.shake!==false;$('attract').checked=settings.attract;$('loudMode').checked=!!settings.loud;$('eventBadge').textContent=activeEvent().name+' / '+(settings.lockSeed?'RANKED':'PRACTICE');$('eventDescription').textContent=settings.lockSeed?'Same scenarios and timings for everyone today. Solo runs rank only after replay verification.':'Random scenarios · practice runs do not enter the ranked board.';$('leaderTitle').textContent=activeEvent().name+' · TOP 10';setPrefs(settings);
+ audio.configure(!!settings.sound,!!settings.loud);$('sound').textContent=settings.sound?'Sound on':'Sound off';$('toggleSound').checked=settings.sound;$('reduceMotion').checked=settings.reduced;$('shake').checked=settings.shake!==false;$('attract').checked=settings.attract;$('loudMode').checked=!!settings.loud;$('eventBadge').textContent=activeEvent().name+' / '+(settings.lockSeed?'RANKED':'PRACTICE');$('eventDescription').textContent=settings.lockSeed?'Daily challenge: everyone faces the same scenarios.':'Practice settings: random scenarios, unranked.';$('leaderTitle').textContent=activeEvent().name+' · TOP 10';setPrefs(settings);
 }
 function interact(){lastInteraction=performance.now();if(playing&&match?.demo){start('solo');return true}return false}
 function keydown(e){
  if(e.shiftKey&&(e.key==='F12'||e.code==='Backquote')){e.preventDefault();openStaff();return}
+ if($('warmup').open){if(e.repeat)return;const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a'){e.preventDefault();warmupMove(-1)}else if(k==='arrowright'||k==='d'){e.preventDefault();warmupMove(1)}else if(k===' '&&e.target.id==='warmupArena'){e.preventDefault();warmupFire()}return;}
  if($('settings').open||$('telemetryDrawer').open)return;const k=e.key.toLowerCase();if(e.repeat)return;
  if(playing&&match?.demo){if([' ','enter','1','2','3'].includes(k)){e.preventDefault();interact()}return}
  if(!playing){if(k===' '&&!$('home').hidden&&(e.target===document.body||e.target.tagName==='CANVAS')){e.preventDefault();start('solo')}return}
@@ -170,7 +184,7 @@ function pollPads(){
  let pads=[];try{pads=Array.from(navigator.getGamepads?.()||[]).filter(Boolean).slice(0,2);}catch{}
  const label=pads.length?pads.length+' controller'+(pads.length>1?'s':'')+' connected':'Keyboard / mouse / touch';if(label!==padLabel){$('controllerStatus').textContent=label;padLabel=label;}
  for(let i=0;i<2;i++){const current=gamepadState(pads[i]),edge=padEdges(padPrevious[i],current);padPrevious[i]=current;
-  if($('settings').open||$('telemetryDrawer').open)continue;
+  if($('warmup').open){if(i===0){if(edge.direction)warmupMove(edge.direction);if(edge.fireDown)warmupFire();}continue;}if($('settings').open||$('telemetryDrawer').open)continue;
   if(!playing){if(i===0&&edge.start&&!$('home').hidden)start('solo');continue;}
   if(match.demo){if(edge.start||edge.fireDown)interact();continue;}
   if(i>=match.players.length||match.players[i].bot)continue;
@@ -187,7 +201,7 @@ function drawPreview(now){
  if(previewRound!==r){$('previewRound').textContent=fmt(r+1)+' / 03';$('previewMode').textContent=['Target strike','Precision timing','Relay defense'][r];$('previewTip').textContent=['Hit the active drone','Release during the target opening','Charge the relay, dodge hazards'][r];previewRound=r;}
  drawArena($('preview'),{...previewMatch,shake:false,feedback:'',players:previewMatch.players.map(p=>({...p,hitAt:0,missAt:0}))},now,settings.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches);
 }
-function loop(now){pollPads();if(playing)tick(now);else if(!$('home').hidden){drawPreview(now);if(settings.attract&&!$('settings').open&&now-lastInteraction>18000)start('solo',true);}else if(!$('result').hidden&&settings.attract&&!$('settings').open&&!$('telemetryDrawer').open&&now-lastInteraction>30000){start('solo',true);}
+function loop(now){pollPads();if(playing)tick(now);else if(!$('home').hidden){drawPreview(now);if(settings.attract&&!$('settings').open&&!$('warmup').open&&now-lastInteraction>18000)start('solo',true);}else if(!$('result').hidden&&settings.attract&&!$('settings').open&&!$('telemetryDrawer').open&&now-lastInteraction>30000){start('solo',true);}
  requestAnimationFrame(loop);
 }
 $('fullscreen').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});else document.documentElement.requestFullscreen?.().catch(()=>{});};
@@ -198,6 +212,12 @@ if(isViewer){
 }else{
  show('home');updateSettings();refresh();
  document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>start(b.dataset.mode)));
+ $('quickShot').onclick=openWarmup;$('warmupClose').onclick=()=>$('warmup').close();
+ $('warmup').addEventListener('close',()=>{lastInteraction=performance.now()});
+ $('warmupArena').addEventListener('pointerdown',e=>{e.preventDefault();const r=$('warmupArena').getBoundingClientRect();warmupFire({x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height})});
+ $('warmupLeft').onclick=()=>warmupMove(-1);$('warmupRight').onclick=()=>warmupMove(1);$('warmupFire').onclick=()=>warmupFire();
+ $('warmupContinue').onclick=()=>{$('warmup').close();start('solo',false,true)};
+ new ResizeObserver(()=>{if($('warmup').open)renderWarmup()}).observe($('warmupArena'));
  $('learn').onclick=()=>start('solo',false,true);$('trainingStart').onclick=startDrill;$('retryPractice').onclick=()=>start('solo',false,true);
  $('exit').onclick=endEarly;$('back').onclick=endEarly;$('replay').onclick=()=>start(finished?.training?'solo':finished?.mode||'solo');$('saveCard').onclick=saveCard;
  $('spectate').onclick=()=>window.open('./?screen=spectator','_blank','noopener');$('staff').onclick=openStaff;$('footerStaff').onclick=openStaff;
@@ -223,4 +243,4 @@ if(isViewer){
  $('arena').addEventListener('pointerup',()=>release(0));['pointercancel','lostpointercapture'].forEach(k=>$('arena').addEventListener(k,()=>release(0,true)));
  requestAnimationFrame(loop);
 }
-if(import.meta.env.PROD&&'serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
+if(import.meta.env?.PROD&&'serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
