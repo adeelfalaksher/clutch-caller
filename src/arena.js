@@ -20,23 +20,23 @@ export function drawArena(canvas,state={},now=0,reduced=false){
  let cached=backdropCache.get(canvas);
  if(!cached||cached.key!==backdropKey){
   const layer=document.createElement('canvas');layer.width=W;layer.height=H;c=layer.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
-  c.fillStyle='#090C10';c.fillRect(0,0,w,h);
+  c.fillStyle='#101923';c.fillRect(0,0,w,h);
   for(let i=0;i<n0;i++){
    const left=i*w/n0,fw=w/n0,x=v=>left+fw*v,y=v=>h*v;
    const outline=[[x(.035),y(.09)],[x(.12),y(.045)],[x(.88),y(.045)],[x(.965),y(.09)],[x(.965),y(.90)],[x(.88),y(.955)],[x(.12),y(.955)],[x(.035),y(.90)]];
-   poly(outline,'#3E4B59','#11161D',1.3);
+   poly(outline,'#617E92','#142533',1.3);
    // Each lane is a continuous floor channel with beveled sidewalls.
    for(let j=0;j<3;j++){
     const cx=x([.20,.50,.80][j]),half=fw*.132,side=fw*.105;
     const floor=[[cx-side,y(.13)],[cx+side,y(.13)],[cx+half,y(.20)],[cx+half,y(.80)],[cx+side,y(.87)],[cx-side,y(.87)],[cx-half,y(.80)],[cx-half,y(.20)]];
-    poly(floor,'#34404D',j===1?'#18232D':'#151F28',1.2);
-    line(cx-side,y(.14),cx-side,y(.83),'#52606D',.8);line(cx+side,y(.14),cx+side,y(.83),'#263645',1.1);
-    for(let k=0;k<6;k++){const yy=y(.22+k*.09);line(cx-half+3,yy,cx-half+10,yy,'#53606B',1);line(cx+half-10,yy,cx+half-3,yy,'#53606B',1)}
+    poly(floor,'#405F74',j===1?'#203D50':'#172D3D',1.2);
+    line(cx-side,y(.14),cx-side,y(.83),'#728B9D',.8);line(cx+side,y(.14),cx+side,y(.83),'#304E61',1.1);
+    for(let k=0;k<6;k++){const yy=y(.22+k*.09);line(cx-half+3,yy,cx-half+10,yy,'#6B8DA3',1);line(cx+half-10,yy,cx+half-3,yy,'#6B8DA3',1)}
     const top=y(.15),bot=y(.84),edge=fw*.05;
-    line(cx-edge,top,cx+edge,top,'#61727E',2);line(cx-edge,bot,cx+edge,bot,'#61727E',2);
+    line(cx-edge,top,cx+edge,top,'#87A4B7',2);line(cx-edge,bot,cx+edge,bot,'#87A4B7',2);
    }
    for(const v of [.048,.952]){
-    const xx=x(v);line(xx,y(.20),xx,y(.78),'#344656',2);for(let j=0;j<7;j++)line(xx-3,y(.24+j*.08),xx+3,y(.24+j*.08),'#6A7883',1);
+    const xx=x(v);line(xx,y(.20),xx,y(.78),'#44667D',2);for(let j=0;j<7;j++)line(xx-3,y(.24+j*.08),xx+3,y(.24+j*.08),'#86A1B1',1);
    }
    for(const v of [.12,.88]){const xx=x(v),sgn=v<.5?1:-1;line(xx,y(.055),xx+sgn*fw*.035,y(.055),'#93A0AA',1);line(xx,y(.945),xx+sgn*fw*.035,y(.945),'#93A0AA',1)}
   }
@@ -66,7 +66,7 @@ export function drawArena(canvas,state={},now=0,reduced=false){
    }
   }
   const tx=px(s.target.x),ty=py(s.target.y);
-  txt(['ENTRY / TARGET ARRAY','SIGHTLINE / PEEK VECTOR','RELAY / DEFENSE GRID'][state.round]||'',px(.08),py(.11),'#7D8B9E',10);
+  if(canvas.id!=='crowd')txt(['ENTRY / TARGET ARRAY','SIGHTLINE / PEEK VECTOR','RELAY / DEFENSE GRID'][state.round]||'',px(.08),py(.11),'#A7BFCE',10);
   if(state.round===0){
    if(s.active&&p.hitSlot!==s.slot){
     const rad=Math.max(15,Math.min(fw,h)*.078);
@@ -82,7 +82,7 @@ export function drawArena(canvas,state={},now=0,reduced=false){
    const sx=laneX(s.lane),sy=py(.27),rad=rs*1.45;
    // Layered moving smoke silhouettes, rather than a generic timing bar.
    const smokeX=px(.18+.64*Math.min(1,s.phase*1.12));for(let k=0;k<4;k++){const dx=(k-1.5)*rs*.75;circle(smokeX+dx,sy+Math.sin(k*2+time)*rs*.4,rs*(1.5+(k%2)*.28),'#7795aa28','#5b809b30',1)}
-   const decoy=laneX((s.lane+1)%3);c.save();c.setLineDash([4,4]);circle(decoy,sy,rad*.8,'#7D8B9E',null,1);c.restore();txt('DECOY',decoy,sy+rad*1.22,'#7D8B9E',9,'center');
+   const decoy=laneX((s.lane+1)%3);c.save();c.setLineDash([4,4]);circle(decoy,sy,rad*.8,'#A7BFCE',null,1);c.restore();txt('DECOY',decoy,sy+rad*1.22,'#A7BFCE',9,'center');
    const targetColor=s.open?SKY:'#8194a8';glow(sx,sy,rad*2,targetColor);
    if(s.open){circle(sx,sy,rad,targetColor,'#0F2D3D',3);poly([[sx,sy-rad*.55],[sx+rad*.48,sy],[sx,sy+rad*.55],[sx-rad*.48,sy]],MINT,'#00AEEF',2);}
    else{circle(sx,sy,rad,'#6e91a855','#455768a0',1);txt('OBSCURED',sx,sy+4,'#b6c4cf',9,'center','800');}
