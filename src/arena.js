@@ -1,6 +1,7 @@
 import {drawBriefing} from './arena-art.js';
+import {drawField,drawCraft,drawDrone} from './render/ArenaSurface.ts';
 // Original procedural tactical broadcast graphics. No borrowed game assets.
-const TAU=Math.PI*2, SKY='#00AEEF', GOLD='#F59E0B', MINT='#F4F7FA', WARN='#EF4444';
+const TAU=Math.PI*2, SKY='#4BD3FF', GOLD='#FFC477', MINT='#F4F7FA', WARN='#FF6265';
 const backdropCache=new WeakMap();
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const range=(a,b,t)=>a+(b-a)*t;
@@ -13,33 +14,13 @@ export function drawArena(canvas,state={},now=0,reduced=false){
  function poly(p,stroke,fill,lw=1){c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke()}}
  function txt(s,x,y,color='#c5e3ef',size=12,align='left',weight='700'){c.fillStyle=color;c.font=weight+' '+size+'px "JetBrains Mono",Consolas,monospace';c.textAlign=align;c.fillText(s,x,y)}
  function glow(x,y,rad,color){circle(x,y,rad,color+'36',null,1)}
- function chevron(x,y,r,col){poly([[x,y-r],[x+r*.64,y+r*.29],[x+r*.40,y+r*.70],[x,y+r*.38],[x-r*.40,y+r*.70],[x-r*.64,y+r*.29]],col,'#172530',2);poly([[x,y-r*.62],[x+r*.25,y+r*.21],[x,y+r*.10],[x-r*.25,y+r*.21]],null,col);line(x-r*.95,y+r*.22,x-r*.95,y+r*.67,col,2);line(x+r*.95,y+r*.22,x+r*.95,y+r*.67,col,2)}
  const preview=!state.players?.length||state.phase==='idle'||state.phase==='call';
  if(preview){drawBriefing(canvas,c,w,h,dpr,state,time,reduced);return}
  const main=c,n0=state.players.length,backdropKey=W+':'+H+':'+n0+':'+state.round;
  let cached=backdropCache.get(canvas);
  if(!cached||cached.key!==backdropKey){
   const layer=document.createElement('canvas');layer.width=W;layer.height=H;c=layer.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
-  c.fillStyle='#101923';c.fillRect(0,0,w,h);
-  for(let i=0;i<n0;i++){
-   const left=i*w/n0,fw=w/n0,x=v=>left+fw*v,y=v=>h*v;
-   const outline=[[x(.035),y(.09)],[x(.12),y(.045)],[x(.88),y(.045)],[x(.965),y(.09)],[x(.965),y(.90)],[x(.88),y(.955)],[x(.12),y(.955)],[x(.035),y(.90)]];
-   poly(outline,'#617E92','#142533',1.3);
-   // Each lane is a continuous floor channel with beveled sidewalls.
-   for(let j=0;j<3;j++){
-    const cx=x([.20,.50,.80][j]),half=fw*.132,side=fw*.105;
-    const floor=[[cx-side,y(.13)],[cx+side,y(.13)],[cx+half,y(.20)],[cx+half,y(.80)],[cx+side,y(.87)],[cx-side,y(.87)],[cx-half,y(.80)],[cx-half,y(.20)]];
-    poly(floor,'#405F74',j===1?'#203D50':'#172D3D',1.2);
-    line(cx-side,y(.14),cx-side,y(.83),'#728B9D',.8);line(cx+side,y(.14),cx+side,y(.83),'#304E61',1.1);
-    for(let k=0;k<6;k++){const yy=y(.22+k*.09);line(cx-half+3,yy,cx-half+10,yy,'#6B8DA3',1);line(cx+half-10,yy,cx+half-3,yy,'#6B8DA3',1)}
-    const top=y(.15),bot=y(.84),edge=fw*.05;
-    line(cx-edge,top,cx+edge,top,'#87A4B7',2);line(cx-edge,bot,cx+edge,bot,'#87A4B7',2);
-   }
-   for(const v of [.048,.952]){
-    const xx=x(v);line(xx,y(.20),xx,y(.78),'#44667D',2);for(let j=0;j<7;j++)line(xx-3,y(.24+j*.08),xx+3,y(.24+j*.08),'#86A1B1',1);
-   }
-   for(const v of [.12,.88]){const xx=x(v),sgn=v<.5?1:-1;line(xx,y(.055),xx+sgn*fw*.035,y(.055),'#93A0AA',1);line(xx,y(.945),xx+sgn*fw*.035,y(.945),'#93A0AA',1)}
-  }
+  drawField(c,w,h,n0,state.round??0);
   cached={key:backdropKey,layer};backdropCache.set(canvas,cached);c=main;
  }
  c.drawImage(cached.layer,0,0,w,h);
@@ -69,12 +50,11 @@ export function drawArena(canvas,state={},now=0,reduced=false){
   if(canvas.id!=='crowd')txt(['ENTRY / TARGET ARRAY','SIGHTLINE / PEEK VECTOR','RELAY / DEFENSE GRID'][state.round]||'',px(.08),py(.11),'#A7BFCE',10);
   if(state.round===0){
    if(s.active&&p.hitSlot!==s.slot){
-    const rad=Math.max(15,Math.min(fw,h)*.078);
-    c.beginPath();c.ellipse(tx,ty,fw*.082*(p.choice===1?1.12:1),h*.082*(p.choice===1?1.12:1),0,0,TAU);c.strokeStyle=SKY;c.lineWidth=1;c.setLineDash([5,4]);c.stroke();c.setLineDash([]);circle(tx,ty,rad*.70,MINT,'#14242C',1.4);
-    poly([[tx,ty-rad*.55],[tx+rad*.44,ty],[tx,ty+rad*.55],[tx-rad*.44,ty]],SKY,'#0E3344',2);
-    circle(tx,ty,rad*.16,null,'#f5fffc');line(tx-rad*.18,ty,tx+rad*.18,ty,MINT,3);
+    const rad=Math.max(15,Math.min(fw,h)*.084);
+    c.beginPath();c.ellipse(tx,ty,fw*.082*(p.choice===1?1.12:1),h*.082*(p.choice===1?1.12:1),0,0,TAU);c.strokeStyle=SKY;c.lineWidth=1;c.setLineDash([5,4]);c.stroke();c.setLineDash([]);circle(tx,ty,rad*.84,MINT,'#14242C',1.4);
+    drawDrone(c,tx,ty,rad*.94);
     c.beginPath();c.arc(tx,ty,rad*1.35,-Math.PI/2,-Math.PI/2+TAU*(1-s.phase));c.strokeStyle=MINT;c.lineWidth=3;c.stroke();
-    txt('DRONE '+(s.slot+1)+'/5',tx,ty-rad*1.5,'#e6fff5',10,'center','900');
+    txt('HIT TARGET '+(s.slot+1)+'/5',tx,ty-rad*1.55,'#F4F7FA',Math.max(10,rs*.55),'center','900');
    }else if(p.hitSlot===s.slot)txt('INTERCEPTED',tx,ty,MINT,14,'center','900');
    if(p.aim){const ax=px(p.aim.x),ay=py(p.aim.y);circle(ax,ay,9,'#dcf8ffac');line(ax-13,ay,ax+13,ay,'#d9fbffb0');line(ax,ay-13,ax,ay+13,'#d9fbffb0');}
    if(p.hitSlot===s.slot){const e=Date.now()-(p.hitAt||0);if(!reduced&&e>=0&&e<400){const q=1-e/400;line(cx,cy-rs,tx,ty,'#e9fff8'+Math.round(q*255).toString(16).padStart(2,'0'),3);circle(tx,ty,range(rs,rs*3,e/400),MINT,null,2);for(let k=0;k<8;k++){const t=k*TAU/8,rr=rs*(1+e/120);line(tx+Math.cos(t)*rr,ty+Math.sin(t)*rr,tx+Math.cos(t)*(rr+9),ty+Math.sin(t)*(rr+9),SKY+Math.round(q*255).toString(16).padStart(2,'0'),2);}}}
@@ -84,7 +64,7 @@ export function drawArena(canvas,state={},now=0,reduced=false){
    const smokeX=px(.18+.64*Math.min(1,s.phase*1.12));for(let k=0;k<4;k++){const dx=(k-1.5)*rs*.75;circle(smokeX+dx,sy+Math.sin(k*2+time)*rs*.4,rs*(1.5+(k%2)*.28),'#7795aa28','#5b809b30',1)}
    const decoy=laneX((s.lane+1)%3);c.save();c.setLineDash([4,4]);circle(decoy,sy,rad*.8,'#A7BFCE',null,1);c.restore();txt('DECOY',decoy,sy+rad*1.22,'#A7BFCE',9,'center');
    const targetColor=s.open?SKY:'#8194a8';glow(sx,sy,rad*2,targetColor);
-   if(s.open){circle(sx,sy,rad,targetColor,'#0F2D3D',3);poly([[sx,sy-rad*.55],[sx+rad*.48,sy],[sx,sy+rad*.55],[sx-rad*.48,sy]],MINT,'#00AEEF',2);}
+   if(s.open){circle(sx,sy,rad,targetColor,'#0F2D3D',3);drawDrone(c,sx,sy,rad*.84);txt('RELEASE',sx,sy-rad-8,'#F4F7FA',12,'center','900');}
    else{circle(sx,sy,rad,'#6e91a855','#455768a0',1);txt('OBSCURED',sx,sy+4,'#b6c4cf',9,'center','800');}
    if(p.held){line(cx,cy-rs,sx,sy,col+'88',2);circle(cx,cy,rs*1.5,col,null,2);txt('CHARGED',cx,cy+rs*1.75,col,10,'center','900');}
    const bx=px(.13),bw=fw*.74,by=py(.49),bh=12;c.fillStyle='#122b40';c.fillRect(bx,by,bw,bh);c.fillStyle='#00AEEF66';c.fillRect(bx+bw*.6,by,bw*.225,bh);c.fillStyle=col;c.fillRect(bx+bw*s.phase-2,by-5,4,bh+10);c.strokeStyle='#42637b';c.strokeRect(bx,by,bw,bh);
@@ -99,10 +79,10 @@ export function drawArena(canvas,state={},now=0,reduced=false){
    if(p.held&&p.lane===1){line(cx,cy-rs,ox,oy+rad,MINT+'99',3);glow(cx,cy,rs*2,MINT)}
   }
   const recent=Date.now()-(p.missAt||0);if(!reduced&&recent>=0&&recent<250){circle(cx,cy,rs*(1.7+recent/250),WARN,null,3);}
-  if(p.guard)circle(cx,cy,rs*1.5,GOLD,null,2);chevron(cx,cy,rs,col);circle(cx,cy+rs*.23,rs*.13,null,'#e7fbff');
-  txt(p.name,cx,cy+rs*2.1,col,10,'center','900');
+  if(p.guard)circle(cx,cy,rs*1.55,GOLD,null,2);drawCraft(c,cx,cy,rs*1.22,col,p.held);
+  txt(canvas.id==='preview'?'DEMO':i===0?'YOU':p.name,cx,cy+rs*2.15,col,10,'center','900');
   if(p.combo>1){txt(p.combo+'× COMBO',px(.5),py(.11),MINT,Math.max(13,rs*.58),'center','950')}
   c.restore();
  });
- if(state.feedback){const text=state.feedback.length>63?state.feedback.slice(0,60)+'…':state.feedback;const width=Math.min(w-40,Math.max(190,text.length*6.5+24));c.fillStyle='#11161D';c.fillRect((w-width)/2,h*.57,width,29);txt(text,w/2,h*.57+18,MINT,10,'center','850');}
+ if(state.feedback){const text=state.feedback.length>63?state.feedback.slice(0,60)+'…':state.feedback;const width=Math.min(w-24,Math.max(170,text.length*6.5+20));c.fillStyle='#07121EEF';c.fillRect((w-width)/2,h*.055,width,28);txt(text,w/2,h*.055+18,MINT,10,'center','850');}
 }
