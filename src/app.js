@@ -3,6 +3,7 @@ import {cleanCallsign,actionPlayer} from './input/InputManager.ts';
 import {interpolationAlpha,visualPhase} from './engine/GameLoop.ts';
 import {dayKey,MODES,rankEntries,CALLS} from './core.mjs';
 import {drawArena} from './arena.js';
+import {recoverSnapshot} from './sync/BoothBus.ts';
 import {dailySeed,normalizeEvent,createMatch,advanceTo,dispatch,resultSummary,buildReplay,verifyReplay,gamepadState,padEdges,STEP_MS} from './booth-engine.mjs';
 import {renderTelemetry,reportMetrics} from './telemetry.mjs';
 import {saveScores,leaders,today,clearToday,prefs,setPrefs,broadcast,subscribe,beginSession,finishSession,sessionSummary} from './store.js';
@@ -150,7 +151,7 @@ function keydown(e){
 }
 function keyup(e){const player=actionPlayer(e.key.toLowerCase(),match?.mode==='duel');if(player!==null)release(player)}
 function viewerLoop(now){
- if(viewerState&&Date.now()-viewerState.ts>4000&&viewerState.phase!=='end')viewerState=null;
+ if(viewerState){const next=recoverSnapshot(viewerState);if(next!==viewerState){viewerState=next;renderScores($('viewerScores'),next.players);renderLeaders($('viewerLeaders'),next.leaders);$('syncLatency').textContent='LOCAL';}}
  const s=viewerState||{phase:'idle',players:[]};$('viewerEvent').textContent=s.event||'WAITING FOR EVENT';
  const lag=s.phase==='play'?Math.min(110,Math.max(0,now-viewerReceived)):0;const display=s.signal?{...s,signal:{...s.signal,phase:visualPhase(s.signal.phase,s.round===2?1250:2000,lag)}}:s;drawArena($('crowd'),display,now,settings.reduced);
  $('viewerStatus').textContent=s.phase==='idle'?'WAITING FOR KIOSK':s.demo?'ATTRACT MODE':s.phase==='end'?'MATCH COMPLETE':'ROUND '+fmt(s.round+1)+' · '+s.phase.toUpperCase();
