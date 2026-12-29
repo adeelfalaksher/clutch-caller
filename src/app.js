@@ -18,10 +18,12 @@ let warmupState=initialWarmup();
 function renderWarmup(){
  const t=warmupTarget(warmupState),complete=!t;
  $('warmupCount').textContent=warmupState.hits+' / 3 targets';
- $('warmupFeedback').textContent=complete?'All targets hit. You are ready.':warmupState.last==='hit'?'Nice shot. Find the next drone.':warmupState.last==='miss'?'Missed. Aim at the orange drone.':'Ready when you are.';
+ const lane=['Left','Center','Right'][warmupState.hits];
+ $('warmupFeedback').textContent=complete?'All 3 targets hit. You are ready.':(warmupState.last==='hit'?'Nice shot. ':warmupState.last==='miss'?'Missed. ':'')+'Target '+(warmupState.hits+1)+' of 3: '+lane+' lane.';
+ $('warmupArena').setAttribute('aria-label',complete?'Practice complete. Continue to a guided match.':'Practice, target '+(warmupState.hits+1)+' of 3, '+lane+' lane. Move with arrows and press Space to shoot.');
  $('warmupContinue').hidden=!complete;
  $('warmupLeft').disabled=complete;$('warmupFire').disabled=complete;$('warmupRight').disabled=complete;
- drawArena($('warmupArena'),{phase:'play',round:0,signal:{phase:0,slot:warmupState.hits,active:!complete,warning:false,hazard:4,target:t||{x:.5,y:.31}},players:[{name:'YOU',lane:warmupState.lane,choice:0,hitSlot:-1,combo:0,held:false}],shake:false},performance.now(),true);
+ drawArena($('warmupArena'),{phase:'play',warmup:true,round:0,signal:{phase:0,slot:warmupState.hits,active:!complete,warning:false,hazard:4,target:t||{x:.5,y:.31}},players:[{name:'YOU',lane:warmupState.lane,choice:0,hitSlot:-1,combo:0,held:false}],shake:false},performance.now(),true);
 }
 function warmupMove(delta){warmupState=moveWarmup(warmupState,delta);renderWarmup()}
 function warmupFire(point){const previous=warmupState.hits;warmupState=shootWarmup(warmupState,point);if(warmupState.hits>previous)beep('hit');renderWarmup();if(!warmupTarget(warmupState))$('warmupContinue').focus();}

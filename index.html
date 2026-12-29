@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090C10"><meta name="description" content="Clutch Caller: a 45-second original tactical arcade experience for esports events."><title>Clutch Caller | Tactical Arcade</title><link rel="stylesheet" href="./style.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090C10"><meta name="description" content="Clutch Caller: a 45-second original tactical arcade experience for esports events."><title>Clutch Caller | Tactical Arcade</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%231761d5%27/%3E%3Cpath d=%27M24 7H12l-6 6v12h15l5-6V13H16l-5 5v3h8%27 fill=%27none%27 stroke=%27white%27 stroke-width=%273%27/%3E%3C/svg%3E"><link rel="stylesheet" href="./style.css"></head>
 <body>
 <header class="top"><a class="brand" href="./" aria-label="Clutch Caller home"><span class="mark" aria-hidden="true"><svg viewBox="0 0 36 36" width="30" height="30" fill="none"><path d="M28 5H13L4 14v17h19l8-8V12H19l-7 7v5h9l4-4" stroke="currentColor" stroke-width="3.6" stroke-linejoin="miter"/></svg></span><span class="brand-name">CLUTCH CALLER<small>C9 ARCADE</small></span></a><span class="status"><i></i> <span id="eventBadge">C9-GDC-2027 / RANKED</span></span><div class="top-actions"><button id="sound" class="icon-btn" aria-label="Toggle sound">Sound off</button><button id="spectate" class="outline">Spectator display</button><button id="fullscreen" class="outline" aria-label="Toggle fullscreen">Fullscreen</button><button id="staff" class="outline">Staff</button></div></header>
 <main id="player" class="shell">
@@ -70,7 +70,7 @@
 <dialog id="warmup" aria-labelledby="warmupTitle" class="warmup">
   <div class="dialog-head"><div><span class="eyebrow">Practice / no timer</span><h2 id="warmupTitle">Take your first shot.</h2></div><button type="button" class="outline" id="warmupClose">Close</button></div>
   <p id="warmupInstruction">Click or tap the orange drone. With a keyboard, move using A/D or arrows and press Space.</p>
-  <div class="warmup-progress"><span id="warmupCount">0 / 3 targets</span><span id="warmupFeedback" role="status">Ready when you are.</span></div>
+  <div class="warmup-progress"><span id="warmupCount">0 / 3 targets</span><span id="warmupFeedback" role="status" aria-live="polite" aria-atomic="true">Ready when you are.</span></div>
   <canvas id="warmupArena" tabindex="0" aria-label="Practice shooting arena. Click the orange drone or move with arrows and shoot using Space."></canvas>
   <div class="warmup-buttons"><button id="warmupLeft" aria-label="Move left">←</button><button id="warmupFire">Shoot</button><button id="warmupRight" aria-label="Move right">→</button></div>
   <button id="warmupContinue" class="primary" hidden>Continue to guided match <span aria-hidden="true">→</span></button>

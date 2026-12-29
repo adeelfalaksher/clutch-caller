@@ -91,7 +91,7 @@ export function drawField(c:CanvasRenderingContext2D,w:number,h:number,players:n
     }
     // Three numbered runway bays; text avoids the active targeting area.
     c.font='700 '+Math.max(9,Math.min(18,fw*.025))+'px "JetBrains Mono",monospace';c.textAlign='center';
-    c.fillStyle='#d4dfdc';for(let j=0;j<3;j++)c.fillText('0'+(j+1),X(.2+.3*j),Y(.896))
+    c.fillStyle='#d4dfdc';for(let j=0;j<3;j++)c.fillText(['LEFT','CENTER','RIGHT'][j],X(.2+.3*j),Y(.908))
   }
 }
 export function drawCraft(c:CanvasRenderingContext2D,x:number,y:number,r:number,col:string,held=false){

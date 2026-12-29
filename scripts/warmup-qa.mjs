@@ -10,11 +10,11 @@ const browser=await chromium.launch({headless:true,...(process.env.CLUTCH_CHROME
 try{
  for(const [width,height,touch] of [[1280,720,false],[390,844,true]]){
   const page=await browser.newPage({viewport:{width,height},hasTouch:touch,reducedMotion:'reduce'});
-  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
   await page.goto(url);await page.evaluate(()=>document.fonts.ready);
   if(!touch){await page.waitForTimeout(19000);assert.equal(await page.locator('#home').isVisible(),true,'Public home must not be interrupted by attract mode');}
   await page.locator('#quickShot').click();
-  const canvas=page.locator('#warmupArena');await canvas.waitFor();
+  const canvas=page.locator('#warmupArena');await canvas.waitFor();assert.match(await page.locator('#warmupFeedback').innerText(),/Left lane/);
   await page.screenshot({path:out+'/first-shot-'+width+'.png'});
   if(touch){
    const r=await canvas.boundingBox();
@@ -27,6 +27,8 @@ try{
    await page.keyboard.press('ArrowRight');await page.keyboard.press('Space');
   }
   assert.equal(await page.locator('#warmupCount').innerText(),'3 / 3 targets');
+  assert.match(await page.locator('#warmupFeedback').innerText(),/All 3 targets hit/);
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('clutch-caller-sessions-v2')||'[]').length),0,'Tutorial does not start a match or enter the leaderboard');
   await page.locator('#warmupContinue').click();
   assert.equal(await page.locator('#clock').innerText(),'READY');
   assert.equal(await page.locator('#warmup').isVisible(),false);

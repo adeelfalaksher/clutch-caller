@@ -54,7 +54,7 @@ export function drawArena(canvas,state={},now=0,reduced=false){
     c.beginPath();c.ellipse(tx,ty,fw*.082*(p.choice===1?1.12:1),h*.082*(p.choice===1?1.12:1),0,0,TAU);c.strokeStyle=SKY;c.lineWidth=1;c.setLineDash([5,4]);c.stroke();c.setLineDash([]);circle(tx,ty,rad*.84,MINT,'#14242C',1.4);
     drawDrone(c,tx,ty,rad*.94);
     c.beginPath();c.arc(tx,ty,rad*1.35,-Math.PI/2,-Math.PI/2+TAU*(1-s.phase));c.strokeStyle=MINT;c.lineWidth=3;c.stroke();
-    txt('HIT '+(s.slot+1)+'/5',tx,ty-rad*1.55,'#F4F7FA',Math.max(10,rs*.55),'center','900');
+    txt('HIT '+(s.slot+1)+'/'+(state.warmup?3:5),tx,ty-rad*1.55,'#F4F7FA',Math.max(10,rs*.55),'center','900');
    }else if(p.hitSlot===s.slot)txt('HIT CONFIRMED',tx,ty,MINT,14,'center','900');
    if(p.aim){const ax=px(p.aim.x),ay=py(p.aim.y);circle(ax,ay,9,'#dcf8ffac');line(ax-13,ay,ax+13,ay,'#d9fbffb0');line(ax,ay-13,ax,ay+13,'#d9fbffb0');}
    if(p.hitSlot===s.slot){const e=Date.now()-(p.hitAt||0);if(!reduced&&e>=0&&e<400){const q=1-e/400;line(cx,cy-rs,tx,ty,'#e9fff8'+Math.round(q*255).toString(16).padStart(2,'0'),3);circle(tx,ty,range(rs,rs*3,e/400),MINT,null,2);for(let k=0;k<8;k++){const t=k*TAU/8,rr=rs*(1+e/120);line(tx+Math.cos(t)*rr,ty+Math.sin(t)*rr,tx+Math.cos(t)*(rr+9),ty+Math.sin(t)*(rr+9),SKY+Math.round(q*255).toString(16).padStart(2,'0'),2);}}}
