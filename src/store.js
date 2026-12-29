@@ -18,7 +18,7 @@ export async function clearToday(seedKey){const ids=(await today()).filter(x=>se
 export function prefs(){return{sound:false,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,attract:true,eventName:'C9-GDC-2027',lockSeed:true,loud:false,shake:true,...localRead(PREF,{})}}
 export function setPrefs(v){localWrite(PREF,v)}
 export function broadcast(v){bus.publish(v)}
-export function subscribe(fn){bus.subscribe(fn)}
+export function subscribe(fn){return bus.subscribe(fn)}
 
 export function beginSession(event,mode){const d=new Date(),id=crypto.randomUUID?.()||String(Date.now())+'-'+Math.random();localWrite(VISITS,[...localRead(VISITS,[]),{id,day:dayKey(d),hour:d.getHours(),event,mode,status:'started'}].slice(-2000));return id;}
 export function finishSession(id,status){localWrite(VISITS,updateSession(localRead(VISITS,[]),id,status));}
