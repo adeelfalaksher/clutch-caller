@@ -19,8 +19,8 @@ try{
  await shot(player,'01-staff','Local staff panel: session counts, sound, reduced motion, attract and exports.');
  await player.getByRole('button',{name:'Close',exact:true}).click();await player.locator('#callSign').fill('TEST');await shot(player,'02-home','Original tactical arcade home screen with optional callsign.');
  await spectator.goto(url+'/?screen=spectator');await player.bringToFront();
- await player.getByRole('button',{name:'PLAY SOLO'}).click();
- const frames=player.evaluate(()=>new Promise(resolve=>{let last=0,intervals=[];function frame(t){if(last)intervals.push(t-last);last=t;if(intervals.length<90)requestAnimationFrame(frame);else resolve({medianMs:intervals.sort((a,b)=>a-b)[Math.floor(intervals.length/2)],samples:intervals.length});}requestAnimationFrame(frame)}));
+ await player.locator('[data-mode=solo]').click();
+ const frames=player.evaluate(()=>new Promise(resolve=>{let last=0,intervals=[];function frame(t){if(last)intervals.push(t-last);last=t;if(intervals.length<90)requestAnimationFrame(frame);else resolve({medianMs:intervals.sort((a,b)=>a-b)[Math.floor(intervals.length/2)],samples:intervals.length});}requestAnimationFrame(frame)})).catch(e=>({error:e.message}));
  let previous='',lane=1,holding=false,lastSlot=-1,parrySlot=-1,ptrHits=0;
  const start=Date.now(),seen=new Set();
  const arena=player.locator('#arena');let rect=await arena.boundingBox();
@@ -29,7 +29,7 @@ try{
   const round=await player.locator('#roundTitle').innerText(),phase=await player.locator('#phaseLabel').innerText();
   if(phase==='DECIDE'&&previous!==round){
    previous=round;const h=await player.locator('#historical');const rate=Number(await h.getAttribute('data-rate'));assert.ok(rate>=0&&rate<=100);
-   assert.match(await h.innerText(),/observed round wins/);
+   assert.match(await h.innerText(),/wins in \d+ comparable pro rounds/);
    await player.keyboard.press(String(bestCall(rate)+1));
    await shot(player,'03-call-'+round.slice(-2),'Historical sample and explicit tactical reward model: '+round+'.');lane=1;holding=false;lastSlot=-1;parrySlot=-1;
   }
@@ -58,7 +58,7 @@ try{
  const score=await player.locator('.report-big').first().innerText();assert.ok(Number(score.replace(/[^0-9]/g,''))>1000);
  assert.match(await player.locator('#resultStats').innerText(),/100%/);assert.match(await player.locator('#resultStats').innerText(),/ARCADE GRADE\s+[SABCD] · \d+\/100/);await shot(player,'06-results','Measured arcade play: calls, precision, response, combo, dodges and objective charge.');
  assert.match(await player.locator('#replayStatus').innerText(),/VERIFIED · DAILY RANKED/);const replayEvent=player.waitForEvent('download');await player.locator('#saveReplay').click();const replay=await replayEvent;await replay.saveAs(out+'/verified-replay.json');await player.locator('#telemetryOpen').click();assert.match(await player.locator('#telemetryContent').innerText(),/Observed round wins/);await shot(player,'06b-telemetry','Per-round observed share, authored decision value, path measurement and honest scope.');assert.match(await player.locator('#telemetryContent').innerText(),/CUMULATIVE EXPECTED ARCADE VALUE VS RESERVE/i);await player.locator('#telemetryDrawer').getByRole('button',{name:'Close'}).click();
- await spectator.getByText('MATCH COMPLETE',{exact:true}).waitFor({timeout:5000});await shot(spectator,'07-crowd-result','Completed match and shared daily leaderboard.');
+ await spectator.waitForFunction(()=>document.querySelector('#viewerStatus').textContent==='MATCH COMPLETE',null,{timeout:5000});await shot(spectator,'07-crowd-result','Completed match and shared daily leaderboard.');
  const cardEvent=player.waitForEvent('download');await player.locator('#saveCard').click();const png=await cardEvent;await png.saveAs(out+'/score-card.png');const cardBytes=await (await import('node:fs/promises')).readFile(out+'/score-card.png');assert.equal(cardBytes.readUInt32BE(16),1200);assert.equal(cardBytes.readUInt32BE(20),630);
  await player.reload();await player.locator('#leaderboard .leader-row').first().waitFor();assert.ok(await player.locator('#leaderboard .leader-row').count()>0);await shot(player,'08-persistence','Leaderboard survives page reload.');
  await player.locator('[data-mode=duel]').click();await player.keyboard.press('a');await player.keyboard.press('ArrowDown');assert.match(await player.locator('#callHint').innerText(),/P2 locked/);await shot(player,'09-duel','Two-player split-keyboard decision controls.');await player.locator('#exit').click();
@@ -67,7 +67,7 @@ try{
  const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});mobile.on('pageerror',e=>errors.push(e.message));await mobile.goto(url);await shot(mobile,'10-mobile','Responsive 390px mobile layout.');assert.equal(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);await mobile.close();
  await player.evaluate(()=>navigator.serviceWorker.ready);await context.setOffline(true);await player.reload({waitUntil:'domcontentloaded'});await player.locator('[data-mode=solo]').waitFor({timeout:7000});await shot(player,'11-offline','Cached home returned with the network disabled.');await context.setOffline(false);
  assert.deepEqual(errors,[]);
- const timing=await frames;
+ const timing=await frames;assert.ok(!timing.error,'Frame timing sample failed: '+timing.error);
  await writeFile(out+'/CAPTIONS.txt',captions.join('\n'));await writeFile(out+'/VERIFICATION.txt','PASS: ranked replay, telemetry, seed lock, simulated controller, session CSV, spatial mouse targets, hold-release sightline, objective, 3 rounds, macro accuracy, round-level GRID, spectator, PNG, persistence, duel calls, CSV, mobile, offline reload, no page errors. Score: '+score+'; sampled browser rAF median '+timing.medianMs.toFixed(2)+'ms over '+timing.samples+' samples. This measures the test environment, not guaranteed device FPS.');
  console.log('PASS',score,captions.length,'screenshots',JSON.stringify(timing));
 }catch(e){await shot(player,'failure','Failure screenshot');throw e}

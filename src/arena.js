@@ -34,8 +34,8 @@ export function drawArena(canvas,state={},now=0,reduced=false){
   // Two side rails and transport pads.
   for(let lane=0;lane<3;lane++){
    const x=laneX(lane);line(x,py(.13),x,py(.85),'#5691aa35',1);
-   poly([[x-rs*1.25,cy-rs*.75],[x+rs*1.25,cy-rs*.75],[x+rs*1.55,cy+rs*.45],[x+rs*.9,cy+rs*1.02],[x-rs*.9,cy+rs*1.02],[x-rs*1.55,cy+rs*.45]],p.lane===lane?col:'#31566d',p.lane===lane?col+'15':'#102b3a',p.lane===lane?2:1);
-   txt(['L','M','R'][lane],x,py(.90),'#6d9db8',10,'center','850');
+   poly([[x-rs*1.25,cy-rs*.75],[x+rs*1.25,cy-rs*.75],[x+rs*1.55,cy+rs*.45],[x+rs*.9,cy+rs*1.02],[x-rs*.9,cy+rs*1.02],[x-rs*1.55,cy+rs*.45]],p.lane===lane?col:'#31566d',p.lane===lane?col+'20':'#253c40',p.lane===lane?2:1);
+   
   }
   if(state.round!==1){
    const hx=laneX(s.hazard),bl=s.phase>=.73&&s.phase<=.94;
@@ -47,15 +47,15 @@ export function drawArena(canvas,state={},now=0,reduced=false){
    }
   }
   const tx=px(s.target.x),ty=py(s.target.y);
-  if(canvas.id!=='crowd')txt(['ENTRY / TARGET ARRAY','SIGHTLINE / PEEK VECTOR','RELAY / DEFENSE GRID'][state.round]||'',px(.08),py(.11),'#A7BFCE',10);
+  
   if(state.round===0){
    if(s.active&&p.hitSlot!==s.slot){
     const rad=Math.max(15,Math.min(fw,h)*.084);
     c.beginPath();c.ellipse(tx,ty,fw*.082*(p.choice===1?1.12:1),h*.082*(p.choice===1?1.12:1),0,0,TAU);c.strokeStyle=SKY;c.lineWidth=1;c.setLineDash([5,4]);c.stroke();c.setLineDash([]);circle(tx,ty,rad*.84,MINT,'#14242C',1.4);
     drawDrone(c,tx,ty,rad*.94);
     c.beginPath();c.arc(tx,ty,rad*1.35,-Math.PI/2,-Math.PI/2+TAU*(1-s.phase));c.strokeStyle=MINT;c.lineWidth=3;c.stroke();
-    txt('HIT TARGET '+(s.slot+1)+'/5',tx,ty-rad*1.55,'#F4F7FA',Math.max(10,rs*.55),'center','900');
-   }else if(p.hitSlot===s.slot)txt('INTERCEPTED',tx,ty,MINT,14,'center','900');
+    txt('HIT '+(s.slot+1)+'/'+(state.warmup?3:5),tx,ty-rad*1.55,'#F4F7FA',Math.max(10,rs*.55),'center','900');
+   }else if(p.hitSlot===s.slot)txt('HIT CONFIRMED',tx,ty,MINT,14,'center','900');
    if(p.aim){const ax=px(p.aim.x),ay=py(p.aim.y);circle(ax,ay,9,'#dcf8ffac');line(ax-13,ay,ax+13,ay,'#d9fbffb0');line(ax,ay-13,ax,ay+13,'#d9fbffb0');}
    if(p.hitSlot===s.slot){const e=Date.now()-(p.hitAt||0);if(!reduced&&e>=0&&e<400){const q=1-e/400;line(cx,cy-rs,tx,ty,'#e9fff8'+Math.round(q*255).toString(16).padStart(2,'0'),3);circle(tx,ty,range(rs,rs*3,e/400),MINT,null,2);for(let k=0;k<8;k++){const t=k*TAU/8,rr=rs*(1+e/120);line(tx+Math.cos(t)*rr,ty+Math.sin(t)*rr,tx+Math.cos(t)*(rr+9),ty+Math.sin(t)*(rr+9),SKY+Math.round(q*255).toString(16).padStart(2,'0'),2);}}}
   }else if(state.round===1){

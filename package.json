@@ -1,6 +1,6 @@
 {
   "name": "clutch-caller",
-  "version": "6.0.0",
+  "version": "7.0.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -14,11 +14,14 @@
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "test:vitest": "vitest run",
     "build:itch": "node scripts/build.mjs",
-    "test:grid": "python -m pytest -q tests/test_grid.py"
+    "test:grid": "python -m pytest -q tests/test_grid.py",
+    "qa:warmup": "node scripts/warmup-qa.mjs",
+    "qa:browser": "node scripts/layout-qa.mjs && npm run qa:warmup && node scripts/training-qa.mjs && node scripts/browser-qa.mjs"
   },
   "devDependencies": {
     "typescript": "7.1.2",
     "vite": "8.4.6",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "playwright": "1.66.1"
   }
 }

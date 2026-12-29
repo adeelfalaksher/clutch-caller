@@ -33,10 +33,11 @@ jobs:
           path: dist/
       - name: Install browser test runner
         run: |
-          npm install --no-save --package-lock=false playwright
           npx playwright install --with-deps chromium
       - name: Test viewport layouts and control visibility
         run: node scripts/layout-qa.mjs
+      - name: Test first-shot onboarding
+        run: npm run qa:warmup
       - name: Test full guided training flow
         run: node scripts/training-qa.mjs
       - name: Test live ranked match and spectator
@@ -48,3 +49,4 @@ jobs:
         with:
           name: arcade-browser-checks
           path: qa-media/
+
