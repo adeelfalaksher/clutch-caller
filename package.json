@@ -17,9 +17,9 @@
     "test:grid": "python -m pytest -q tests/test_grid.py"
   },
   "devDependencies": {
+    "playwright": "1.66.1",
     "typescript": "7.1.2",
     "vite": "8.4.6",
     "vitest": "^5.1.2"
   }
 }
-
