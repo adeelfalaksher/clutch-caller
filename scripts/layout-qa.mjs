@@ -18,7 +18,7 @@ try{
   await page.screenshot({path:out+'/layout-home-'+width+'.png'});
   await page.locator('[data-mode=solo]').click();
   await page.locator('#choices button').first().waitFor();
-  const info=await page.locator('#callPanel').evaluate(panel=>{const b=panel.getBoundingClientRect();return{panel:{top:b.top,bottom:b.bottom,height:b.height},scroll:panel.scrollHeight,client:panel.clientHeight,buttons:[...panel.querySelectorAll('button')].map(e=>{const r=e.getBoundingClientRect();return{top:r.top,bottom:r.bottom}})}});
+  const info=await page.locator('#callPanel').evaluate(panel=>{const b=panel.getBoundingClientRect();return{panel:{top:b.top,bottom:b.bottom,height:b.height},scroll:panel.scrollHeight,client:panel.clientHeight,buttons:[...panel.querySelectorAll('button:not([hidden])')].map(e=>{const r=e.getBoundingClientRect();return{top:r.top,bottom:r.bottom}})}});
   assert.ok(info.buttons.every(b=>b.top>=info.panel.top-1&&b.bottom<=info.panel.bottom+1),'Briefing controls clipped at '+width+': '+JSON.stringify(info));
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'Match horizontal overflow '+width);
   if(width<=680)assert.ok(info.buttons.every(b=>b.top>=0&&b.bottom<=height), 'Timed choices below viewport '+width+': '+JSON.stringify(info));
