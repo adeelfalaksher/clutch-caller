@@ -16,3 +16,7 @@ Keeping track of agent changes is a real difficulty for a solo developer. We use
 
 ## Final production v3 review
 The broadcast HUD and fixed-step engine were developed in a separate worktree and reviewed in [PR #4](https://github.com/adeelfalaksher/clutch-caller/pull/4), retaining the reviewed Junie grading function. Final independent verification: 29 native tests, 9 Vitest checks, 4 pytest checks; strict TypeScript and build passed. [Core CI](https://github.com/adeelfalaksher/clutch-caller/actions/runs/52361247365), [browser CI](https://github.com/adeelfalaksher/clutch-caller/actions/runs/52361247409), and [Pages deployment](https://github.com/adeelfalaksher/clutch-caller/actions/runs/52361247329) passed. Final local browser capture reached 4,935 points with 19 screenshots and recorded both screens. The original JetBrains CLI contribution is documented above; no new v3 Air result screenshot is available, no v3 Air review is claimed, and personal Air session files are excluded rather than fabricated or published.
+
+
+## Premium broadcast v4
+The existing reviewed Junie grade and deterministic game systems were retained. The premium layout and original arena artwork were independently checked at five viewports and the browser session completed all three rounds. See [Production v4 verification](PRODUCTION_V4.md). No new JetBrains Air session is claimed.

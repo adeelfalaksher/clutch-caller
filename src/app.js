@@ -1,7 +1,7 @@
 import {SoundEngine} from './audio/SoundEngine.ts';
 import {cleanCallsign,actionPlayer} from './input/InputManager.ts';
 import {interpolationAlpha,visualPhase} from './engine/GameLoop.ts';
-import {dayKey,MODES,rankEntries} from './core.mjs';
+import {dayKey,MODES,rankEntries,CALLS} from './core.mjs';
 import {drawArena} from './arena.js';
 import {dailySeed,normalizeEvent,createMatch,advanceTo,dispatch,resultSummary,buildReplay,verifyReplay,gamepadState,padEdges,STEP_MS} from './booth-engine.mjs';
 import {renderTelemetry,reportMetrics} from './telemetry.mjs';
@@ -14,7 +14,7 @@ let viewerState=null,finishing=false,finishedReplay=null,padPrevious=[],lastSoun
 const activeEvent=()=>dailySeed(settings.eventName);
 const fmt=n=>Number(n).toFixed(0).toString().padStart(2,'0');
 const seconds=n=>(Math.max(0,n)/1000).toFixed(2).padStart(5,'0');
-function show(panel){for(const id of ['home','game','result'])$(id).hidden=id!==panel;$('leaderSection').hidden=panel==='game';$('stageStrip').hidden=panel!=='home';window.scrollTo({top:0,behavior:'instant'});}
+function show(panel){document.body.dataset.screen=panel;for(const id of ['home','game','result'])$(id).hidden=id!==panel;$('leaderSection').hidden=panel==='game';$('stageStrip').hidden=panel!=='home';window.scrollTo({top:0,behavior:'instant'});}
 function beep(kind='hit'){audio.cue(kind);}
 function start(mode,demo=false){
  if(finishing)return;finished=null;finishedReplay=null;
@@ -39,21 +39,38 @@ function fire(i,point){sendInput(point?{p:i,type:'fire',point}:{p:i,type:'fire'}
 function release(i,cancel=false){if(playing)sendInput({p:i,type:'release',cancel});}
 function aim(i,point,move=true){sendInput({p:i,type:'aim',point,move});}
 function updateChoices(){
- if(!match)return;const p=match.players[0], s=match.scenarios[match.round];
- if(!s)return;
- $('scenarioTitle').textContent=s.title;$('scenarioContext').textContent=s.context;const h=s.historical;$('historical').dataset.rate=String(h.rate);$('historical').textContent='GRID · '+h.wins+'/'+h.rounds+' observed round wins ('+h.rate.toFixed(1)+'%) · '+s.pressure+'. Choose highest arcade value (win/loss points).';
+ if(!match)return;
+ const p=match.players[0],s=match.scenarios[match.round];if(!s)return;
+ $('scenarioTitle').textContent=s.title;$('scenarioContext').textContent=s.context;
+ const h=s.historical,history=$('historical');history.dataset.rate=String(h.rate);
+ const top=document.createElement('div');top.className='hist-top';
+ const rate=document.createElement('strong');rate.textContent=h.rate.toFixed(1)+'%';
+ const label=document.createElement('span');label.textContent=h.wins+'/'+h.rounds+' observed round wins';
+ top.append(rate,label);
+ const track=document.createElement('div');track.className='hist-track';track.setAttribute('aria-hidden','true');
+ const fill=document.createElement('span');fill.style.width=h.rate+'%';track.append(fill);
+ const help=document.createElement('span');help.textContent=s.pressure+'. Choose highest expected arcade value.';
+ history.replaceChildren(top,track,help);
  const box=$('choices');box.replaceChildren();
- s.choices.forEach((v,i)=>{const btn=document.createElement('button');btn.type='button';const key=document.createElement('b');key.textContent=String(i+1);const label=document.createElement('span');label.textContent=v;const trait=document.createElement('small');trait.textContent=s.traits[i];btn.append(key,label,trait);if(p.choice===i)btn.classList.add('selected');btn.disabled=p.choice!==null;btn.addEventListener('click',()=>chosen(0,i));box.append(btn)});
- $('callHint').textContent=match.mode==='duel'?'P1 selects with A / S / D · P2 selects with ← / ↓ / →. Both choices lock after selection.':p.choice===null?'Press 1, 2 or 3, or tap a call. Highest expected arcade value doubles execution points.':'Call locked. Get ready to execute.';
- if(match.mode==='duel'&&match.players[1].choice!==null)$('callHint').textContent+=' · P2 locked';
+ CALLS.forEach((call,i)=>{
+  const btn=document.createElement('button');btn.type='button';
+  const key=document.createElement('b');key.textContent=String(i+1);
+  const name=document.createElement('span');name.className='choice-name';name.textContent=call.name;
+  const payoff=document.createElement('span');payoff.className='choice-payoff';payoff.textContent=call.win===call.loss?'+'+call.win+' safe':'+'+call.win+' / '+call.loss;
+  const trait=document.createElement('small');trait.textContent=call.trait;
+  btn.append(key,name,payoff,trait);btn.classList.toggle('selected',p.choice===i);btn.disabled=p.choice!==null;
+  btn.setAttribute('aria-pressed',String(p.choice===i));btn.addEventListener('click',()=>chosen(0,i));box.append(btn);
+ });
+ $('callHint').textContent=match.mode==='duel'?'P1: A / S / D. P2: Left / Down / Right. Choices lock.':p.choice===null?'Press 1, 2 or 3, or tap a call. Best expected value earns 2x execution points.':'Call locked. Get ready to execute.';
+ if(match.mode==='duel'&&match.players[1].choice!==null)$('callHint').textContent+=' / P2 locked';
 }
-function displayRound(round){ $('arenaHud').textContent='';
+function displayRound(round){document.body.dataset.phase='call';$('arenaHud').textContent='';
  $('roundTitle').textContent='ROUND '+fmt(round+1);$('challenge').textContent=MODES[round];$('callPanel').hidden=false;
  [...$('rounds').children].forEach((s,i)=>{s.className=i===round?'active':i<round?'done':''});
  updateChoices();$('instruction').textContent='Choose the best tactical call before the five-second decision window closes.';
 }
 function playPhase(){
- $('callPanel').hidden=true;
+ document.body.dataset.phase='play';$('callPanel').hidden=true;
  const s=match.scenarios[match.round];
  const duel=match.mode==='duel';
  $('instruction').textContent=[
@@ -68,7 +85,8 @@ function snapshot(){
  return {phase:match.phase,round:match.round,remaining:match.remaining,slot:match.slot,target:match.target,progress:match.progress,signal:match.signal,scenario:match.scenarios[match.round],feedback:match.tick*STEP_MS<match.feedbackUntil?match.feedback:'',mode:match.mode,tick:match.tick,seedKey:match.seedKey,event:match.seedKey?match.seedKey.split(':')[1]:'PRACTICE',demo:match.demo,players:match.players.map(p=>({name:p.name,score:p.score,lane:p.lane,mult:p.mult,correct:p.correct,charge:p.charge,hitSlot:p.hitSlot,attempts:p.attempts,hits:p.hits,held:p.held,combo:p.combo,maxCombo:p.maxCombo,dodges:p.dodges,damage:p.damage,parries:p.parries,shieldSlot:p.shieldSlot,guard:p.guard,choice:p.choice,hitAt:p.hitAt<0?0:match.wall+p.hitAt,missAt:p.missAt<0?0:match.wall+p.missAt,aim:p.aim})),leaders:board,ts:Date.now()};
 }
 function sendIdle(){broadcast({phase:'idle',players:[],round:0,remaining:0,event:activeEvent().name,leaders:board,ts:Date.now()})}
-function renderScores(container,players){container.replaceChildren();for(const p of players||[]){
+const scoreViewKey=new WeakMap();
+function renderScores(container,players){const key=(players||[]).map(p=>[p.name,p.score,p.mult,p.correct,p.combo,p.dodges].join('|')).join(';');if(scoreViewKey.get(container)===key)return;scoreViewKey.set(container,key);container.replaceChildren();for(const p of players||[]){
  const wrap=document.createElement('div');wrap.className='score-panel';const row=document.createElement('div'),name=document.createElement('span'),score=document.createElement('strong');name.textContent=p.name;score.textContent=Math.round(p.score).toLocaleString('en-US');row.append(name,score);const small=document.createElement('small');small.textContent=(p.mult===2?'2× TACTICAL BONUS':'1× BASE')+' · '+(p.correct||0)+'/3 calls · '+(p.combo||0)+'× combo · '+(p.dodges||0)+' dodges';wrap.append(row,small);container.append(wrap)
  }}
 function renderLeaders(container,rows){container.replaceChildren();if(!rows?.length){const el=document.createElement('div');el.className='empty';el.textContent='No runs yet. Set the first score.';container.append(el);return}

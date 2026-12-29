@@ -9,7 +9,7 @@ const server=spawn(process.platform==='win32'?'python':'python3',['-m','http.ser
 const url='http://localhost:'+port;
 for(let i=0;i<60;i++){try{if((await fetch(url)).ok)break;}catch{}await new Promise(r=>setTimeout(r,250));}
 const browser=await chromium.launch({headless:true,...(process.env.CLUTCH_CHROME==='1'?{channel:'chrome'}:{})});
-const context=await browser.newContext({viewport:{width:1920,height:1080},recordVideo:{dir:out,size:{width:1920,height:1080}},reducedMotion:'reduce'});
+const light=process.env.CLUTCH_QA_LIGHT==='1';const viewport=light?{width:1280,height:720}:{width:1920,height:1080};const context=await browser.newContext({viewport,...(light?{}:{recordVideo:{dir:out,size:viewport}}),reducedMotion:'reduce'});
 const player=await context.newPage(),spectator=await context.newPage();let errors=[];
 for(const p of [player,spectator])p.on('pageerror',e=>errors.push(e.message));
 let captions=[];async function shot(p,n,caption){await p.screenshot({path:out+'/'+n+'.png',fullPage:false});captions.push(n+': '+caption)}
@@ -30,8 +30,8 @@ try{
   if(phase==='DECIDE'&&previous!==round){
    previous=round;const h=await player.locator('#historical');const rate=Number(await h.getAttribute('data-rate'));assert.ok(rate>=0&&rate<=100);
    assert.match(await h.innerText(),/observed round wins/);
-   await shot(player,'03-call-'+round.slice(-2),'Historical sample and explicit tactical reward model: '+round+'.');
-   await player.locator('#choices button').nth(bestCall(rate)).click();lane=1;holding=false;lastSlot=-1;parrySlot=-1;
+   await player.keyboard.press(String(bestCall(rate)+1));
+   await shot(player,'03-call-'+round.slice(-2),'Historical sample and explicit tactical reward model: '+round+'.');lane=1;holding=false;lastSlot=-1;parrySlot=-1;
   }
   if(phase==='EXECUTE'){
    let s=await arena.evaluate(e=>({slot:Number(e.dataset.slot),lane:Number(e.dataset.lane),hazard:Number(e.dataset.hazard),x:Number(e.dataset.targetX),y:Number(e.dataset.targetY),active:e.dataset.active==='true',peek:e.dataset.peek==='true',phase:Number(e.dataset.phase)}));
