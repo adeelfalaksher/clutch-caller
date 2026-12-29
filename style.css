@@ -168,3 +168,21 @@ dialog::backdrop{background:#02060CDD}
 }
 @media(max-width:359px){.home h1{font-size:66px}.hero-copy{padding-inline:1px}.hero-lead{font-size:20px}.stage-time{font-size:9px}.call-panel h2{font-size:23px}.choices button .choice-name{font-size:16px}.choices button small{font-size:9px}.choices button{min-height:44px}.score-panel small{font-size:8px}.matchbar .timebox strong{font-size:28px}.report-big{font-size:45px}.viewer h1{font-size:43px}.preview-head h2{font-size:24px}.preview-head .eyebrow{font-size:8px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}button:active{transform:none}}
+
+/* Keep both the controls and the clock within short kiosk viewports. */
+body[data-phase="call"] .touch-controls{display:none}
+.call-panel{justify-content:flex-start}
+body[data-phase="call"][data-training="true"] .game-layout .arena-frame{height:clamp(535px,72vh,760px)}
+@media(min-width:681px) and (max-height:760px){
+ body[data-phase="play"] .game-layout .arena-frame{height:clamp(285px,calc(100dvh - 226px),535px)}
+ body[data-phase="call"][data-training="true"] .game-layout .arena-frame{height:520px}
+ .call-panel{padding-block:11px}
+}
+@media(max-width:680px){
+ body[data-phase="play"] .game-layout .arena-frame{height:clamp(205px,calc(100dvh - 258px),540px)}
+ body[data-phase="call"][data-training="true"] .game-layout .arena-frame{height:clamp(530px,77vh,720px)}
+}
+@media(max-width:359px) and (max-height:620px){
+ body[data-phase="play"] .game-layout .arena-frame{height:clamp(185px,calc(100dvh - 290px),320px)}
+ .game-side{padding:6px;gap:5px}
+}
