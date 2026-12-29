@@ -27,7 +27,7 @@ function renderWarmup(){
 }
 function warmupMove(delta){warmupState=moveWarmup(warmupState,delta);renderWarmup()}
 function warmupFire(point){const previous=warmupState.hits;warmupState=shootWarmup(warmupState,point);if(warmupState.hits>previous)beep('hit');renderWarmup();if(!warmupTarget(warmupState))$('warmupContinue').focus();}
-function openWarmup(){warmupState=initialWarmup();$('warmup').showModal();requestAnimationFrame(()=>{renderWarmup();$('warmupArena').focus()});}
+function openWarmup(){warmupState=initialWarmup();$('warmup').showModal();renderWarmup();$('warmupArena').focus();}
 const activeEvent=()=>dailySeed(settings.eventName);
 const fmt=n=>Number(n).toFixed(0).toString().padStart(2,'0');
 const seconds=n=>(Math.max(0,n)/1000).toFixed(2).padStart(5,'0');

@@ -14,7 +14,7 @@ try{
   await page.goto(url);await page.evaluate(()=>document.fonts.ready);
   if(!touch){await page.waitForTimeout(19000);assert.equal(await page.locator('#home').isVisible(),true,'Public home must not be interrupted by attract mode');}
   await page.locator('#quickShot').click();
-  const canvas=page.locator('#warmupArena');await canvas.waitFor();assert.match(await page.locator('#warmupFeedback').innerText(),/Left lane/);
+  const canvas=page.locator('#warmupArena');await canvas.waitFor();await page.waitForFunction(()=>document.querySelector('#warmupFeedback').textContent.includes('Left lane'));
   await page.screenshot({path:out+'/first-shot-'+width+'.png'});
   if(touch){
    const r=await canvas.boundingBox();
@@ -32,6 +32,7 @@ try{
   await page.locator('#warmupContinue').click();
   assert.equal(await page.locator('#clock').innerText(),'READY');
   assert.equal(await page.locator('#warmup').isVisible(),false);
+  if(!touch){await page.locator('#exit').click();await page.locator('#staff').click();await page.locator('#attract').check();await page.getByRole('button',{name:'Close',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#modeLabel').textContent.includes('AUTOPILOT'),null,{timeout:22000});assert.equal(await page.locator('#demoBadge').isVisible(),true);await page.locator('#exit').click();}
   assert.deepEqual(errors,[]);
   await page.close();
   console.log('PASS first shot',width,touch?'touch':'keyboard');
