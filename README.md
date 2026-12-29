@@ -58,3 +58,5 @@ See [the v6 release notes](docs/PRODUCTION_V6.md). The [CI verification](https:/
 ## Skyport edition (v7)
 
 Start with **Try a shot** for three real, untimed, unranked practice targets, or choose **Play solo** for the ranked 45-second challenge. Aim with the mouse or touch. For keyboard controls use A/D or arrow keys and Space. The warmup makes no changes to scores or ranked replay data; next, the guided match teaches all three stages without a tactical-choice timer. The shaded Skyport, vehicles, and runway are original procedural Canvas art.
+
+Kiosk attract mode is opt-in under Staff. The public game does not interrupt a visitor reading instructions after 18 seconds. When enabled, the booth still automatically starts the demonstration after 18 seconds of inactivity.

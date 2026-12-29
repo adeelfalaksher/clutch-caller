@@ -12,6 +12,7 @@ try{
   const page=await browser.newPage({viewport:{width,height},hasTouch:touch,reducedMotion:'reduce'});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(url);await page.evaluate(()=>document.fonts.ready);
+  if(!touch){await page.waitForTimeout(19000);assert.equal(await page.locator('#home').isVisible(),true,'Public home must not be interrupted by attract mode');}
   await page.locator('#quickShot').click();
   const canvas=page.locator('#warmupArena');await canvas.waitFor();
   await page.screenshot({path:out+'/first-shot-'+width+'.png'});

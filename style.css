@@ -278,3 +278,22 @@ body:not([data-screen="home"]) .primary:hover{background:#2f78e6;color:#fff}
 @media(max-width:760px){.home{grid-template-columns:1fr;min-height:0}.launch-menu{padding:23px}.hero-visual{height:auto;min-height:310px}.hero-visual canvas{height:clamp(255px,78vw,430px);min-height:0}.home h1{font-size:clamp(79px,18vw,119px);margin:12px 0 20px}.hero-description{max-width:44ch}.stage+.stage{border-top-color:#bac8c2}.stage-symbol{width:35px}.stage h3{font-size:16px}.stage p{font-size:11px}.mode-buttons .secondary{font-size:12px}.preview-bottom strong{font-size:17px}}
 @media(max-width:430px){body[data-screen="home"] .shell{padding-top:12px}.launch-menu{padding:18px}.hero-lead{font-size:20px}.hero-description{font-size:13px;margin-bottom:13px}.home h1{font-size:82px}.preview-head{min-height:61px}.preview-head h2{font-size:23px}.preview-bottom{padding:11px 12px}.warmup{padding:12px}.warmup-progress{font-size:10px}.warmup #warmupInstruction{font-size:12px}.choices button .choice-name{font-size:15px}.choices button .choice-payoff{font-size:9px}.call-panel h2{font-size:25px}}
 .mode-buttons>.secondary{border-color:transparent;border-bottom:1px solid #b5c1bb;border-radius:0;background:transparent;min-height:39px;padding-inline:2px}
+/* Accessible header contrast and consistent light decision sheet. */
+body[data-screen="home"] .top-actions #staff,body[data-screen="home"] .top-actions #fullscreen{color:#344f56}
+.call-panel{background:#f2efe6;color:#17242b;border:1px solid #a1b1aa;border-top:3px solid #e6a13c}
+.call-panel .eyebrow{color:#674313}
+.call-panel p,.call-panel>small,.historical,.hist-top span{color:#344e55}
+.historical{border-color:#b4c3bc}
+.hist-top strong{color:#1761d5}
+.hist-track{background:#c6d2ca}.hist-track span{background:#1761d5}
+.choices button{background:#faf8f0;border-color:#a5b7ad;color:#17242b}
+.choices button .choice-payoff{color:#4c4d31}
+.choices button b{background:#e1e8df;border-color:#a5b7ad;color:#1761d5}
+.choices button small{color:#40565b}
+.choices button:hover{background:#dce8ed;border-color:#1761d5}
+.choices button.selected{background:#d8e8f4;border-color:#1761d5;color:#17242b}
+.choices button.selected b{color:#fff;background:#1761d5;border-color:#1761d5}
+.choices button:disabled:not(.selected){background:#e7e8e0;border-color:#c2cbc2;color:#516268}
+.choices button:disabled:not(.selected) small{color:#52656a}
+.training-feedback{background:#dce9e7;border-color:#1761d5;color:#233f46}
+.call-panel :is(button,a):focus-visible{outline-color:#1761d5}
