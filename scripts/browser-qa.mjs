@@ -23,7 +23,7 @@ try{
  const frames=player.evaluate(()=>new Promise(resolve=>{let last=0,intervals=[];function frame(t){if(last)intervals.push(t-last);last=t;if(intervals.length<90)requestAnimationFrame(frame);else resolve({medianMs:intervals.sort((a,b)=>a-b)[Math.floor(intervals.length/2)],samples:intervals.length});}requestAnimationFrame(frame)}));
  let previous='',lane=1,holding=false,lastSlot=-1,parrySlot=-1,ptrHits=0;
  const start=Date.now(),seen=new Set();
- const arena=player.locator('#arena'),rect=await arena.boundingBox();
+ const arena=player.locator('#arena');let rect=await arena.boundingBox();
  while(Date.now()-start<51000){
   if(await player.locator('#result').isVisible())break;
   const round=await player.locator('#roundTitle').innerText(),phase=await player.locator('#phaseLabel').innerText();
@@ -35,7 +35,7 @@ try{
   }
   if(phase==='EXECUTE'){
    let s=await arena.evaluate(e=>({slot:Number(e.dataset.slot),lane:Number(e.dataset.lane),hazard:Number(e.dataset.hazard),x:Number(e.dataset.targetX),y:Number(e.dataset.targetY),active:e.dataset.active==='true',peek:e.dataset.peek==='true',phase:Number(e.dataset.phase)}));
-   if(!seen.has(round)){seen.add(round);await shot(player,'04-execute-'+round.slice(-2),'Original execution arena '+round+'.');await shot(spectator,'05-crowd-'+round.slice(-2),'Synchronized spectator feed '+round+'.');}
+   if(!seen.has(round)){rect=await arena.boundingBox();seen.add(round);await shot(player,'04-execute-'+round.slice(-2),'Original execution arena '+round+'.');await shot(spectator,'05-crowd-'+round.slice(-2),'Synchronized spectator feed '+round+'.');}
    async function move(target){while(lane<target){await player.keyboard.press('d');lane++}while(lane>target){await player.keyboard.press('a');lane--}}
    if(round.endsWith('01')){
     if(s.active&&s.phase>.14&&s.phase<.57&&lastSlot!==s.slot){await player.mouse.click(rect.x+s.x*rect.width,rect.y+s.y*rect.height);lane=s.x<.35?0:s.x>.65?2:1;lastSlot=s.slot;ptrHits++}
