@@ -24,11 +24,11 @@ function start(mode,demo=false,training=false){
  const name=cleanCallsign($('callSign')?.value||'');$('callSign').value=name;
  const names=mode==='duel'?[name,'RIVAL']:mode==='bot'?[name,'JUNIE BOT']:[demo?'AUTO PILOT':name];
  match=createMatch({mode,demo,seed,seedKey:locked?event.key:null,names});match.training=training;match.start=performance.now();match.wall=Date.now();match.sessionId=demo?null:beginSession(event.name,mode);match.uiRound=-1;match.uiPhase='idle';
- playing=true;lastSound='';lastPulse='';lastWarning='';show('game');$('demoBadge').hidden=!demo;
+ playing=true;document.body.dataset.training=String(training);lastSound='';lastPulse='';lastWarning='';show('game');$('demoBadge').hidden=!demo;
  $('modeLabel').textContent=(training?'GUIDED PRACTICE':demo?'AUTOPILOT / ATTRACT':mode==='duel'?'LOCAL DUEL':mode==='bot'?'JUNIE BOT CHALLENGE':locked?'RANKED SOLO':'PRACTICE SOLO')+' / '+(locked?event.name:'FREE PLAY');
  $('arena').focus({preventScroll:true});tick(match.start);
 }
-function endEarly(){if(playing&&match?.sessionId)finishSession(match.sessionId,'exited');playing=false;match=null;finished=null;finishedReplay=null;lastInteraction=performance.now();show('home');sendIdle();}
+function endEarly(){document.body.dataset.training='false';if(playing&&match?.sessionId)finishSession(match.sessionId,'exited');playing=false;match=null;finished=null;finishedReplay=null;lastInteraction=performance.now();show('home');sendIdle();}
 function sync(now=performance.now()){
  if(!playing||!match)return false;
  const elapsed=match.training?trainingElapsed(now-match.start,match.tick*STEP_MS,match.round,match.phase):now-match.start;
@@ -46,7 +46,7 @@ function aim(i,point,move=true){sendInput({p:i,type:'aim',point,move});}
 function updateChoices(){
  if(!match)return;
  const p=match.players[0],s=match.scenarios[match.round];if(!s)return;
- $('scenarioTitle').textContent=s.title;$('scenarioContext').textContent=s.context;
+ $('scenarioTitle').textContent=s.title.replace(' / BALANCE','');$('scenarioContext').textContent=s.historical.side==='defender'?'Take back the objective. Choose how much risk to accept.':'Defend the objective. Choose how much risk to accept.';
  const h=s.historical,history=$('historical');history.dataset.rate=String(h.rate);
  const top=document.createElement('div');top.className='hist-top';
  const rate=document.createElement('strong');rate.textContent=h.rate.toFixed(1)+'%';
@@ -54,7 +54,7 @@ function updateChoices(){
  top.append(rate,label);
  const track=document.createElement('div');track.className='hist-track';track.setAttribute('aria-hidden','true');
  const fill=document.createElement('span');fill.style.width=h.rate+'%';track.append(fill);
- const help=document.createElement('span');help.textContent=s.pressure+' · Historical win share guides risk. Compare win / loss points.';
+ const help=document.createElement('span');help.textContent=s.pressure+' · Historical win share. Compare points for winning vs losing.';
  history.replaceChildren(top,track,help);
  const box=$('choices');box.replaceChildren();
  CALLS.forEach((call,i)=>{
@@ -71,13 +71,13 @@ function updateChoices(){
  $('trainingStart').hidden=!match.training;$('trainingStart').disabled=p.choice===null;$('trainingFeedback').hidden=!match.training||p.choice===null;
  if(match.training){$('callHint').textContent=p.choice===null?'No timer. Select one tactic to see the risk and reward.':'Ready? Start the 10-second drill.';if(p.choice!==null)$('trainingFeedback').textContent=trainingFeedback(p.choice,s.best,s.values[p.choice],s.values[s.best]);}
 }
-function displayRound(round){document.body.dataset.phase='call';$('arenaHud').textContent='';
+function displayRound(round){document.body.dataset.phase='call';window.scrollTo({top:0,behavior:'instant'});$('arenaHud').textContent='';
  $('roundTitle').textContent='ROUND '+fmt(round+1);$('challenge').textContent=['Target strike','Precision timing','Relay defense'][round];$('callHeading').textContent=match.training?'LEARN THE CALL':'CHOOSE YOUR TACTIC';$('callPanel').hidden=false;
  [...$('rounds').children].forEach((s,i)=>{s.className=i===round?'active':i<round?'done':''});
  updateChoices();$('instruction').textContent=match.training?'Take your time. Choose a tactic and learn why it scores well.':'Choose the tactic with the best expected points. The best call doubles execution points.';
 }
 function playPhase(){
- document.body.dataset.phase='play';$('callPanel').hidden=true;
+ document.body.dataset.phase='play';$('callPanel').hidden=true;window.scrollTo({top:0,behavior:'instant'});
  const s=match.scenarios[match.round];
  const duel=match.mode==='duel';
  $('instruction').textContent=[
@@ -123,7 +123,7 @@ async function finish(){
  await saveScores(entries);board=await leaders(activeEvent().key);renderLeaders($('leaderboard'),board);broadcast(snapshot());
  const sorted=[...m.players].sort((a,b)=>b.score-a.score);
  $('resultNote').textContent=m.training?'Practice complete. You are ready for the timed daily challenge.':m.players.length>1?(sorted[0].score===sorted[1].score?'Draw. Both players tied.':sorted[0].name+' wins the arena.'):'Your 45-second session is complete.';
- $('replayLabel').textContent=m.training?'PLAY RANKED':'PLAY AGAIN';$('retryPractice').hidden=!m.training;
+ $('replayLabel').textContent=m.training?(settings.lockSeed?'PLAY RANKED':'PLAY SOLO'):'PLAY AGAIN';$('retryPractice').hidden=!m.training;
  $('replayStatus').textContent=verification.ok?(ranked?'VERIFIED · DAILY RANKED':m.interrupted?'VERIFIED · INTERRUPTED / UNRANKED':'VERIFIED · UNRANKED MODE'):'UNVERIFIED · '+verification.reason;
  $('saveReplay').disabled=!finishedReplay;
  $('resultStats').replaceChildren();
