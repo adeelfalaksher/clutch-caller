@@ -1,5 +1,5 @@
 # CLUTCH CALLER
-Independent Cloud9 × JetBrains Sky's The Limit hackathon event-mini-game entry. Production v5: original 45-second tactical decision and execution arcade for a booth crowd, built with TypeScript combat logic, Vite, Canvas and browser-local persistence.
+Independent Cloud9 × JetBrains Sky's The Limit hackathon event-mini-game entry. Production v6: original 45-second tactical decision and execution arcade for a booth crowd, built with TypeScript combat logic, Vite, Canvas and browser-local persistence.
 
 ## Play online
 - [Standalone game](https://clutch-caller.vercel.app/)
@@ -10,6 +10,8 @@ Independent Cloud9 × JetBrains Sky's The Limit hackathon event-mini-game entry.
 For a physical two-monitor booth, use the standalone game and open the spectator in the same browser profile.
 
 ## Play
+- New to the game? Start **Learn to play**. Choose a tactic with no time limit, review the expected arcade reward, then start each 10-second drill yourself. The three drills use the production engine; guided practice is unranked. Return to the timed daily challenge from the report.
+- The title screen previews the real automated game, switching through the three mechanics.
 - Install: `npm ci`. Develop: `npm run dev`, then open http://localhost:4173.
 - Production: `npm run build`, serve dist over HTTP/HTTPS (or `npm run preview`). Zip the contents of dist with index.html at archive root for itch.io.
 - Tactical call: choose 1/2/3 or click/tap during five seconds. Compare the observed post-plant round rate with the displayed fictional win/loss reward tradeoffs. Highest expected arcade utility gives a 2× execution multiplier.
